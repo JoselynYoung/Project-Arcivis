@@ -25,11 +25,21 @@ describe('buildDraftBody', () => {
 });
 
 describe('buildDraftBody rich blocks', () => {
-	it('builds headings with capped levels', () => {
-		const doc = buildDraftBody('### Dalam') as unknown as {
+	it('builds headings with levels 1-6', () => {
+		const doc = buildDraftBody('# Satu\n\n###### Enam') as unknown as {
 			content: { type: string; attrs: { level: number } }[];
 		};
-		expect(doc.content[0]).toMatchObject({ type: 'heading', attrs: { level: 3 } });
+		expect(doc.content[0]).toMatchObject({ type: 'heading', attrs: { level: 1 } });
+		expect(doc.content[1]).toMatchObject({ type: 'heading', attrs: { level: 6 } });
+	});
+
+	it('builds own-line math into a paragraph math node', () => {
+		const doc = buildDraftBody('$$x^2$$') as unknown as {
+			content: { type: string; content: { type: string; attrs: { latex: string } }[] }[];
+		};
+		expect(doc.content).toHaveLength(1);
+		expect(doc.content[0].type).toBe('paragraph');
+		expect(doc.content[0].content[0]).toMatchObject({ type: 'math', attrs: { latex: 'x^2' } });
 	});
 
 	it('merges quote lines into one blockquote', () => {

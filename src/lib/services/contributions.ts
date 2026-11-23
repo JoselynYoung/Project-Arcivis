@@ -13,11 +13,11 @@ export interface ContributionDraft {
 	tagIds?: string[];
 }
 
-// Markdown-lite to Tiptap v1: blank line = block break; `# `/`## `/`### `
-// headings (levels 1-3); `> ` quote lines merge into one blockquote;
+// Markdown-lite to Tiptap v1: blank line = block break; `# `..`###### `
+// headings (levels 1-6, validator 0031); `> ` quote lines merge into one blockquote;
 // `- ` and `1. ` list items merge into bullet/ordered lists;
-// `![alt](path)` image lines; `**bold**` and `*italic*` inline marks
-// (`\*` stays literal). Validator (0005 + 0026, compat 0006/0027, blockquote nesting 0028) accepts exactly these shapes.
+// `![alt](path)` image lines; `$$latex$$` own-line math; `**bold**` and `*italic*`
+// inline marks (`\*` stays literal). Validator accepts exactly these shapes.
 interface TextLeaf {
 	type: 'text';
 	text: string;
@@ -61,10 +61,11 @@ interface BlockNode {
 	attrs?: Record<string, unknown>;
 }
 
-const HEADING_MATCH = /^(#{1,3})\s+(.*)$/;
+const HEADING_MATCH = /^(#{1,6})\s+(.*)$/;
 const QUOTE_MATCH = /^>\s?(.*)$/;
 const LIST_MATCH = /^(?:-|\d+\.)\s+(.*)$/;
 const IMAGE_MATCH = /^!\[([^\]]*)\]\(([^)]+)\)$/;
+const MATH_MATCH = /^\$\$(.+)\$\$$/;
 
 export function buildDraftBody(text: string): Json {
 	const lines = text.split('\n');
@@ -105,7 +106,7 @@ export function buildDraftBody(text: string): Json {
 			flushQuote();
 			content.push({
 				type: 'heading',
-				attrs: { level: Math.min(heading[1].length, 3) },
+				attrs: { level: heading[1].length },
 				content: parseInline(heading[2])
 			});
 			continue;
@@ -135,6 +136,16 @@ export function buildDraftBody(text: string): Json {
 			content.push({
 				type: 'paragraph',
 				content: [{ type: 'image', attrs: { path: image[2].trim() } }]
+			});
+			continue;
+		}
+
+		const math = MATH_MATCH.exec(line);
+		if (math && math[1].trim().length > 0) {
+			flushQuote();
+			content.push({
+				type: 'paragraph',
+				content: [{ type: 'math', attrs: { latex: math[1].trim() } }]
 			});
 			continue;
 		}
