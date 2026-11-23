@@ -23,10 +23,26 @@ function isDocNode(value: unknown): value is DocNode {
 	return typeof value.type === 'string';
 }
 
+// Drop keys the DB trigger rejects (text: only type/text/marks; marks: only
+// type/attrs). Tiptap v3 getJSON is already clean, but autosave round-trips
+// and future extensions must never fail a save on structural grounds.
+function sanitizeText(node: DocNode): void {
+	if (Array.isArray(node.marks)) {
+		node.marks = node.marks
+			.filter((mark) => mark && typeof mark.type === 'string')
+			.map((mark) => (mark.attrs ? { type: mark.type, attrs: mark.attrs } : { type: mark.type }));
+		if (node.marks.length === 0) delete node.marks;
+	}
+	for (const key of Object.keys(node)) {
+		if (key !== 'type' && key !== 'text' && key !== 'marks') delete node[key];
+	}
+}
+
 function wrapImages(node: DocNode, parentType: string): void {
 	if (!Array.isArray(node.content)) return;
 	node.content = node.content.flatMap((child) => {
 		if (!isDocNode(child)) return [child];
+		if (child.type === 'text') sanitizeText(child);
 		if (child.type === 'image' && parentType !== 'paragraph' && parentType !== 'heading') {
 			return [{ type: 'paragraph', content: [child] }];
 		}

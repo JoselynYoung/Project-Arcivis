@@ -81,3 +81,32 @@ describe('isEmptyDoc', () => {
 		expect(isEmptyDoc(null)).toBe(true);
 	});
 });
+
+describe('sanitizeText', () => {
+	it('drops unknown text keys and mark extras', () => {
+		const out = normalizeDoc({
+			type: 'doc',
+			content: [
+				{
+					type: 'paragraph',
+					content: [
+						{
+							type: 'text',
+							text: 'Halo',
+							extra: true,
+							marks: [
+								{ type: 'bold', extra: 1 },
+								{ type: 'link', attrs: { href: 'https://x.id' } }
+							]
+						}
+					]
+				}
+			]
+		}) as unknown as { content: { content: Record<string, unknown>[] }[] };
+		expect(out.content[0].content[0]).toEqual({
+			type: 'text',
+			text: 'Halo',
+			marks: [{ type: 'bold' }, { type: 'link', attrs: { href: 'https://x.id' } }]
+		});
+	});
+});
