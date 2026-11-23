@@ -21,7 +21,7 @@ export interface ContributionDraft {
 interface TextLeaf {
 	type: 'text';
 	text: string;
-	marks?: { type: string }[];
+	marks?: { type: string; attrs?: Record<string, string> }[];
 }
 
 function parseInline(text: string): TextLeaf[] {
@@ -30,29 +30,39 @@ function parseInline(text: string): TextLeaf[] {
 	let last = 0;
 	let match: RegExpExecArray | null;
 	while ((match = pattern.exec(text)) !== null) {
-		if (match.index > last) {
-			leaves.push({ type: 'text', text: text.slice(last, match.index).replace(/\\\*/g, '*') });
-		}
+		if (match.index > last) pushText(leaves, text.slice(last, match.index));
 		const token = match[0];
-		if (token.startsWith('**')) {
-			leaves.push({
-				type: 'text',
-				text: token.slice(2, -2).replace(/\\\*/g, '*'),
-				marks: [{ type: 'bold' }]
-			});
+		if (token.startsWith('`')) {
+			leaves.push({ type: 'text', text: token.slice(1, -1), marks: [{ type: 'code' }] });
+		} else if (token.startsWith('__')) {
+			leaves.push({ type: 'text', text: token.slice(2, -2), marks: [{ type: 'underline' }] });
+		} else if (token.startsWith('~~')) {
+			leaves.push({ type: 'text', text: token.slice(2, -2), marks: [{ type: 'strike' }] });
+		} else if (token.startsWith('[')) {
+			const closeBracket = token.indexOf('](');
+			const label = token.slice(1, closeBracket);
+			const href = token.slice(closeBracket + 2, -1);
+			if (isSafeHref(href)) {
+				leaves.push({ type: 'text', text: label, marks: [{ type: 'link', attrs: { href } }] });
+			} else {
+				pushText(leaves, token);
+			}
+		} else if (token.startsWith('**')) {
+			leaves.push({ type: 'text', text: token.slice(2, -2), marks: [{ type: 'bold' }] });
+		} else if (token.startsWith('*')) {
+			leaves.push({ type: 'text', text: token.slice(1, -1), marks: [{ type: 'italic' }] });
 		} else {
-			leaves.push({
-				type: 'text',
-				text: token.slice(1, -1).replace(/\\\*/g, '*'),
-				marks: [{ type: 'italic' }]
-			});
+			const latex = token.replace(/^\${1,2}|\${1,2}$/g, '').trim();
+			if (latex.length > 0) {
+				leaves.push({ type: 'math', attrs: { latex } });
+			} else {
+				pushText(leaves, token);
+			}
 		}
 		last = match.index + token.length;
 	}
-	if (last < text.length) {
-		leaves.push({ type: 'text', text: text.slice(last).replace(/\\\*/g, '*') });
-	}
-	return leaves.filter((leaf) => leaf.text.length > 0);
+	if (last < text.length) pushText(leaves, text.slice(last));
+	return leaves.filter((leaf) => leaf.type !== 'text' || leaf.text.length > 0);
 }
 
 interface BlockNode {
@@ -63,15 +73,15 @@ interface BlockNode {
 
 const HEADING_MATCH = /^(#{1,6})\s+(.*)$/;
 const QUOTE_MATCH = /^>\s?(.*)$/;
-const LIST_MATCH = /^(?:-|\d+\.)\s+(.*)$/;
+const LIST_MATCH = /^(?:-|•|\*|\d+[.)]|[\p{L}][.)])\s+(.*)$/u;
 const IMAGE_MATCH = /^!\[([^\]]*)\]\(([^)]+)\)$/;
 const MATH_MATCH = /^\$\$(.+)\$\$$/;
 
 export function buildDraftBody(text: string): Json {
 	const lines = text.split('\n');
 	const content: BlockNode[] = [];
-	let quoteBuffer: TextLeaf[][] = [];
-	let listBuffer: { ordered: boolean; items: TextLeaf[][] } | null = null;
+	let quoteBuffer: InlineNode[][] = [];
+	let listBuffer: { ordered: boolean; items: InlineNode[][] } | null = null;
 
 	const flushQuote = () => {
 		if (quoteBuffer.length > 0) {
@@ -121,7 +131,7 @@ export function buildDraftBody(text: string): Json {
 
 		const list = LIST_MATCH.exec(line);
 		if (list) {
-			const ordered = /^\d+\./.test(line);
+			const ordered = /^(?:\d+|[\p{L}])[.)]/u.test(line);
 			if (listBuffer && listBuffer.ordered !== ordered) flushQuote();
 			if (!listBuffer) {
 				listBuffer = { ordered, items: [] };

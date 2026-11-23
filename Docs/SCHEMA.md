@@ -217,13 +217,16 @@ Community question pool, separate from curated packages. Members submit drafts; 
 
 **4.5 Structured content bodies.** Learning and Article bodies are stored in
 `content.body` as nullable JSONB using Tiptap/ProseMirror document schema
-version 1. The root is `doc`; supported nodes are `paragraph`, `heading`,
-`orderedList`, `bulletList`, `listItem`, `image`, `math`, and text. Supported
-marks are `bold`, `italic`, `underline`, `fontFamily`, and `fontSize`.
-Images store a path in the private `content-body-assets` Storage bucket, and
-math stores canonical LaTeX in `attrs.latex`. Body writes are validated by a
-database trigger. Learning and Article records in `direview` or `diverifikasi`
-must have a valid body. Practice bodies remain nullable.
+version 1. The root is `doc`; supported nodes are `paragraph`, `heading`
+(levels 1-6, migration `0031`), `orderedList`, `bulletList`, `listItem`,
+`image`, `math`, and text. Supported marks are `bold`, `italic`, `underline`,
+`strike`, `code`, `link` (migration `0032`, `href` limited to http/https or
+site-relative URLs), `fontFamily`, and `fontSize`. Inline math lives inside a
+paragraph or heading as a `math` child with canonical LaTeX in `attrs.latex`;
+block math is a paragraph holding a single `math` child. Images store a path
+in the private `content-body-assets` Storage bucket. Body writes are validated
+by a database trigger. Learning and Article records in `direview` or
+`diverifikasi` must have a valid body. Practice bodies remain nullable.
 
 **4.6 Tag identity, semantics, and the `slug` exception.** Tags remain reusable many-to-many
 classification through `content_tags`. Article categories are

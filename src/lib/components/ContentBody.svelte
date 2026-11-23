@@ -54,12 +54,19 @@
 			: [];
 	}
 
+	function linkOf(node: ContentNode): string | null {
+		const href = marksOf(node).find((mark) => mark.type === 'link')?.attrs?.href;
+		return typeof href === 'string' && href.length > 0 ? href : null;
+	}
+
 	function markClasses(node: ContentNode): string {
 		return marksOf(node)
 			.map((mark) => {
 				if (mark.type === 'bold') return 'font-bold';
 				if (mark.type === 'italic') return 'italic';
 				if (mark.type === 'underline') return 'underline';
+				if (mark.type === 'strike') return 'line-through';
+				if (mark.type === 'code') return 'rounded bg-slate-100 px-1 font-mono text-[0.9em]';
 				if (mark.type === 'fontFamily') return fontClasses[String(mark.attrs?.fontFamily)] ?? '';
 				if (mark.type === 'fontSize') return sizeClasses[String(mark.attrs?.fontSize)] ?? '';
 				return '';
@@ -114,6 +121,8 @@
 				{#if childNode}<ContentBody node={childNode} {editorSchemaVersion} />{/if}
 			{/each}
 		</svelte:element>
+	{:else if node.type === 'text' && typeof node.text === 'string' && linkOf(node)}
+		<a href={linkOf(node)} class="font-medium text-primary-600 underline">{node.text}</a>
 	{:else if node.type === 'text' && typeof node.text === 'string'}
 		<span class={markClasses(node)}>{node.text}</span>
 	{:else if node.type === 'math' && typeof node.attrs?.latex === 'string'}
