@@ -1,23 +1,5 @@
 <script lang="ts">
-	import {
-		Heading1,
-		Heading2,
-		Heading3,
-		Heading4,
-		Heading5,
-		Heading6,
-		Bold,
-		Italic,
-		Underline,
-		Strikethrough,
-		CodeXml,
-		Quote,
-		List,
-		ListOrdered,
-		Link2,
-		Upload,
-		Sigma
-	} from '@lucide/svelte';
+	import { Quote, List, ListOrdered, Link2, Upload, Sigma } from '@lucide/svelte';
 	import MathPalette from './MathPalette.svelte';
 
 	let {

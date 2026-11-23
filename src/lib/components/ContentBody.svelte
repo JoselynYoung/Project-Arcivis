@@ -122,7 +122,9 @@
 			{/each}
 		</svelte:element>
 	{:else if node.type === 'text' && typeof node.text === 'string' && linkOf(node)}
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- user-authored absolute/relative href, validated safe by isSafeHref; resolve() is for app routes -->
 		<a href={linkOf(node)} class="font-medium text-primary-600 underline">{node.text}</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	{:else if node.type === 'text' && typeof node.text === 'string'}
 		<span class={markClasses(node)}>{node.text}</span>
 	{:else if node.type === 'math' && typeof node.attrs?.latex === 'string'}
