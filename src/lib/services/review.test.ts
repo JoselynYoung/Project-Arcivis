@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mapReviewRow } from './review';
+import { mapReviewRow, mapReviewNoteRow } from './review';
 
 describe('mapReviewRow', () => {
 	it('maps a queue row', () => {
@@ -36,5 +36,47 @@ describe('mapReviewRow', () => {
 				null
 			).authorName
 		).toBe('Penulis anonim');
+	});
+});
+
+describe('mapReviewNoteRow', () => {
+	it('maps a note with message and quote', () => {
+		expect(
+			mapReviewNoteRow(
+				{
+					id: 'n1',
+					decision: 'revisi',
+					message: 'Perbaiki definisi.',
+					quote: 'Fotosintesis adalah',
+					created_at: '2026-11-23T00:00:00.000Z',
+					reviewer_id: 'm1'
+				},
+				'Mod Andi'
+			)
+		).toEqual({
+			id: 'n1',
+			decision: 'revisi',
+			message: 'Perbaiki definisi.',
+			quote: 'Fotosintesis adalah',
+			reviewerName: 'Mod Andi',
+			createdAt: '2026-11-23T00:00:00.000Z'
+		});
+	});
+
+	it('falls back on nulls', () => {
+		const note = mapReviewNoteRow(
+			{
+				id: 'n2',
+				decision: 'ditolak',
+				message: null,
+				quote: null,
+				created_at: '2026-11-23T00:00:00.000Z',
+				reviewer_id: null
+			},
+			null
+		);
+		expect(note.message).toBe('');
+		expect(note.quote).toBe('');
+		expect(note.reviewerName).toBe('Moderator');
 	});
 });

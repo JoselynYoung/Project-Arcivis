@@ -501,6 +501,51 @@ export type Database = {
 					}
 				];
 			};
+			review_notes: {
+				Row: {
+					content_id: string;
+					created_at: string;
+					decision: string;
+					id: string;
+					message: string;
+					quote: string;
+					reviewer_id: string | null;
+				};
+				Insert: {
+					content_id: string;
+					created_at?: string;
+					decision: string;
+					id?: string;
+					message?: string;
+					quote?: string;
+					reviewer_id?: string | null;
+				};
+				Update: {
+					content_id?: string;
+					created_at?: string;
+					decision?: string;
+					id?: string;
+					message?: string;
+					quote?: string;
+					reviewer_id?: string | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'review_notes_content_id_fkey';
+						columns: ['content_id'];
+						isOneToOne: false;
+						referencedRelation: 'content';
+						referencedColumns: ['id'];
+					},
+					{
+						foreignKeyName: 'review_notes_reviewer_id_fkey';
+						columns: ['reviewer_id'];
+						isOneToOne: false;
+						referencedRelation: 'profiles';
+						referencedColumns: ['id'];
+					}
+				];
+			};
 			schedules: {
 				Row: {
 					event_date: string;

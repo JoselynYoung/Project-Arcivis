@@ -22,7 +22,12 @@
 	} from '#lib/services/contributions';
 	import { getMyBankQuestions, type BankQuestion } from '#lib/services/bank';
 	import { getMyRole, getProfil, CONTRIBUTOR_ROLES, MODERATOR_ROLES } from '#lib/services/profile';
-	import { decideReview, type ReviewDecision } from '#lib/services/review';
+	import {
+		decideReview,
+		getReviewNotes,
+		type ReviewDecision,
+		type ReviewNote
+	} from '#lib/services/review';
 	import { supabase } from '#lib/services/supabaseClient';
 
 	type TabId = 'soal' | 'article' | 'materi';
@@ -50,6 +55,10 @@
 	let detailBody = $state<{ body: unknown; schema: number } | null>(null);
 	let detailBodyLoading = $state(false);
 	let detailBodyError = $state<string | null>(null);
+	let reviewNotes = $state<ReviewNote[]>([]);
+	let reviewNotesError = $state<string | null>(null);
+	let reviewMessage = $state('');
+	let reviewQuote = $state('');
 
 	const isModerator = $derived(role !== null && MODERATOR_ROLES.includes(role));
 
@@ -59,6 +68,10 @@
 		const current = detail;
 		detailBody = null;
 		detailBodyError = null;
+		reviewNotes = [];
+		reviewNotesError = null;
+		reviewMessage = '';
+		reviewQuote = '';
 		if (!current || current.kind !== 'tulisan') {
 			detailBodyLoading = false;
 			return;
@@ -72,6 +85,14 @@
 				return;
 			}
 			detailBody = { body: data.body, schema: data.editorSchemaVersion };
+		});
+		getReviewNotes(current.id).then(({ data, error }) => {
+			if (detail?.id !== current.id) return;
+			if (error) {
+				reviewNotesError = error;
+				return;
+			}
+			reviewNotes = data;
 		});
 	});
 
@@ -220,12 +241,16 @@
 		});
 	});
 
-	// Moderation Decision (moderator only, direview rows only)
+	// Moderation Decision (moderator only, direview rows only). Optional
+	// message/quote rides along and lands in review_notes for the author.
 	async function moderate(id: string, decision: ReviewDecision) {
 		if (actingId !== null) return;
 		actingId = id;
 		actionError = null;
-		const { error } = await decideReview(id, decision);
+		const { error } = await decideReview(id, decision, {
+			message: reviewMessage,
+			quote: reviewQuote
+		});
 		actingId = null;
 		if (error) {
 			actionError = error;
@@ -234,6 +259,8 @@
 		mine = mine.map((item) => (item.id === id ? { ...item, status: decision } : item));
 		expandedId = null;
 		if (detail?.id === id) detail = null;
+		reviewMessage = '';
+		reviewQuote = '';
 	}
 
 	// Composer Navigation — web composer is articles-only; bank soal paused,
@@ -815,6 +842,33 @@
 						<p class="py-4 text-center text-sm text-slate-400">Isi kosong.</p>
 					{/if}
 				</div>
+				{#if reviewNotesError}
+					<p class="mt-2 text-xs text-red-500" role="alert">{reviewNotesError}</p>
+				{:else if reviewNotes.length > 0}
+					<div class="mt-3 flex flex-col gap-2">
+						{#each reviewNotes as note (note.id)}
+							<div class="rounded-xl border border-amber-100 bg-amber-50/60 px-3 py-2.5">
+								<p class="text-[11px] font-semibold text-amber-800">
+									{note.reviewerName} · {note.decision === 'revisi'
+										? 'minta revisi'
+										: note.decision === 'ditolak'
+											? 'menolak'
+											: note.decision} · {timeAgo(note.createdAt)}
+								</p>
+								{#if note.quote}
+									<blockquote
+										class="mt-1 border-l-2 border-amber-300 pl-2 text-xs text-slate-600 italic"
+									>
+										“{note.quote}”
+									</blockquote>
+								{/if}
+								{#if note.message}
+									<p class="mt-1 text-xs leading-5 text-slate-700">{note.message}</p>
+								{/if}
+							</div>
+						{/each}
+					</div>
+				{/if}
 				<div class="mt-1 flex flex-wrap items-center justify-between gap-2">
 					<a
 						href={resolve('/contribute/[id]', { id: detailTulisan.id })}
@@ -823,6 +877,30 @@
 						Lanjut edit
 					</a>
 					{#if isModerator && detailTulisan.status === 'direview'}
+						<div
+							class="flex w-full flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/60 p-3"
+						>
+							<label class="flex flex-col gap-1 text-xs font-medium text-slate-600">
+								Kutip bagian yang dikomentari (opsional)
+								<input
+									type="text"
+									bind:value={reviewQuote}
+									maxlength={2000}
+									placeholder="Salin kalimat/bagian yang bermasalah..."
+									class="focus:border-primary-500 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none placeholder:text-slate-400"
+								/>
+							</label>
+							<label class="flex flex-col gap-1 text-xs font-medium text-slate-600">
+								Pesan untuk penulis (opsional)
+								<textarea
+									bind:value={reviewMessage}
+									rows={2}
+									maxlength={2000}
+									placeholder="Jelaskan apa yang perlu diperbaiki..."
+									class="focus:border-primary-500 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs leading-5 text-slate-800 outline-none placeholder:text-slate-400"
+								></textarea>
+							</label>
+						</div>
 						<div class="flex items-center gap-1.5">
 							<button
 								type="button"

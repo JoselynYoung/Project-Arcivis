@@ -9,7 +9,7 @@ All notable changes to Arcivis are documented in this file. Format follows [Keep
     ### Added
 
     - Perbaiki validator `0033` (node teks ber-mark lolos) dan `0034` (variabel `value` di `validate_editor_marks` diganti `attr_value` — bentrok nama kolom "column reference value is ambiguous"); `normalizeDoc` juga membersihkan kunci asing di klien.
-    - Komposer articles: editor normal ala Medium (Tiptap v3, `RichTextEditor`) + toolbar editor-driven di `/contribute/new` dan `/contribute/[id]` — tanpa sintaks markdown, tanpa kolom pratinjau; skema dikunci ke validator DB (blockquote hanya paragraf, gambar/link attrs minimal, math lama dipertahankan); bank soal web ditutup sementara (riwayat + layanan impor bundle tetap utuh).
+    - Catatan review per bagian (`review_notes`, migrasi `0035`): moderator boleh menyertakan pesan opsional + kutipan bagian saat revisi/tolak; riwayat tampil di dialog kiriman untuk penulis dan moderator.
 
 ### Changed
 
