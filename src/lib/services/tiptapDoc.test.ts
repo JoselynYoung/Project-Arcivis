@@ -110,3 +110,52 @@ describe('sanitizeText', () => {
 		});
 	});
 });
+
+describe('lifts invalid quote children', () => {
+	const para = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+
+	it('lifts a heading out of a blockquote, keeping order', () => {
+		const out = normalizeDoc({
+			type: 'doc',
+			content: [
+				{
+					type: 'blockquote',
+					content: [
+						para('Kutip'),
+						{ type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Judul' }] },
+						para('Lanjut')
+					]
+				}
+			]
+		}) as unknown as { content: { type: string; content?: unknown[] }[] };
+		expect(out.content.map((node) => node.type)).toEqual(['blockquote', 'heading']);
+		expect(out.content[0].content?.length).toBe(2);
+	});
+
+	it('lifts a list out and wraps a bare image in a paragraph', () => {
+		const out = normalizeDoc({
+			type: 'doc',
+			content: [
+				{
+					type: 'blockquote',
+					content: [
+						{ type: 'bulletList', content: [{ type: 'listItem', content: [para('A')] }] },
+						{ type: 'image', attrs: { path: 'a/b.png' } }
+					]
+				}
+			]
+		}) as unknown as {
+			content: { type: string; content?: { type: string; content?: { type: string }[] }[] }[];
+		};
+		expect(out.content.map((node) => node.type)).toEqual(['blockquote', 'bulletList']);
+		expect(out.content[0].content?.[0].content?.[0].type).toBe('image');
+	});
+
+	it('leaves a paragraph-only quote untouched', () => {
+		const doc = {
+			type: 'doc',
+			content: [{ type: 'blockquote', content: [para('Saja')] }]
+		};
+		expect(normalizeDoc(doc)).toEqual(doc);
+	});
+});

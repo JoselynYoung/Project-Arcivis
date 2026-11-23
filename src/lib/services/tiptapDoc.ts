@@ -38,26 +38,52 @@ function sanitizeText(node: DocNode): void {
 	}
 }
 
-function wrapImages(node: DocNode, parentType: string): void {
+// DB trigger only accepts paragraphs inside blockquotes, but the editor can
+// nest headings/lists/quotes in them (e.g. quoting a selection that holds a
+// heading). Repair by lifting: paragraphs stay quoted, anything else moves
+// out as a sibling in order — nothing is dropped, heading levels survive.
+function normalizeStructure(node: DocNode, parentType: string): void {
 	if (!Array.isArray(node.content)) return;
-	node.content = node.content.flatMap((child) => {
-		if (!isDocNode(child)) return [child];
+	const out: DocNode[] = [];
+	for (const child of node.content) {
+		if (!isDocNode(child)) {
+			out.push(child);
+			continue;
+		}
 		if (child.type === 'text') sanitizeText(child);
 		if (child.type === 'image' && parentType !== 'paragraph' && parentType !== 'heading') {
-			return [{ type: 'paragraph', content: [child] }];
+			out.push({ type: 'paragraph', content: [child] });
+			continue;
 		}
-		wrapImages(child, child.type);
-		return [child];
-	});
+		normalizeStructure(child, child.type);
+		if (child.type === 'blockquote' && Array.isArray(child.content)) {
+			const paras = child.content.filter(
+				(c): c is DocNode => isDocNode(c) && c.type === 'paragraph'
+			);
+			if (paras.length > 0) out.push({ ...child, content: paras });
+			for (const rest of child.content) {
+				if (isDocNode(rest) && rest.type === 'paragraph') continue;
+				if (isDocNode(rest) && rest.type === 'image') {
+					out.push({ type: 'paragraph', content: [rest] });
+				} else if (isDocNode(rest)) {
+					out.push(rest);
+				}
+			}
+			continue;
+		}
+		out.push(child);
+	}
+	node.content = out;
 }
 
-// Wrap stray image blocks in paragraphs; returns a plain-JSON doc.
+// Wrap stray image blocks in paragraphs; lift invalid quote children out;
+// returns a plain-JSON doc.
 export function normalizeDoc(input: unknown): Json {
 	const clone = structuredClone(input) as DocNode;
 	if (!isDocNode(clone) || clone.type !== 'doc' || !Array.isArray(clone.content)) {
 		return { type: 'doc', content: [{ type: 'paragraph' }] } as unknown as Json;
 	}
-	wrapImages(clone, 'doc');
+	normalizeStructure(clone, 'doc');
 	return clone as unknown as Json;
 }
 

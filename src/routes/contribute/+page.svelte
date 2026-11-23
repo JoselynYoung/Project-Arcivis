@@ -729,7 +729,7 @@
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="submission-detail-title"
-			class="w-full max-w-xl rounded-2xl border border-white/80 bg-white p-5 shadow-2xl sm:p-7"
+			class="max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/80 bg-white p-5 shadow-2xl sm:p-7"
 		>
 			{#if detailSoal}
 				<div class="flex items-start justify-between gap-4">
@@ -829,7 +829,7 @@
 					<p class="py-5 text-sm leading-7 text-slate-500">{detailTulisan.tags.join(' · ')}</p>
 				{/if}
 				<div
-					class="max-h-96 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/60 px-4 py-3"
+					class="max-h-64 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/60 px-4 py-3"
 					aria-live="polite"
 				>
 					{#if detailBodyLoading}
