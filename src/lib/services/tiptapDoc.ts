@@ -1,0 +1,61 @@
+// Tiptap document helpers — keeps editor output inside the DB validator
+// contract (migrations 0028/0031/0032) before it reaches the database.
+//
+// The validator is strict: images must be exactly {type,attrs:{path}} and may
+// only sit inside paragraph/heading; links exactly {type,attrs:{href}}.
+// normalizeDoc repairs the two shapes Tiptap can produce that the trigger
+// rejects (a top-level or list-level image block), so a valid edit can never
+// fail on structural grounds.
+import type { Json } from '#lib/types/database.types';
+
+interface DocNode {
+	type: string;
+	attrs?: Record<string, unknown>;
+	content?: DocNode[];
+	text?: string;
+	marks?: { type: string; attrs?: Record<string, unknown> }[];
+	[key: string]: unknown;
+}
+
+function isDocNode(value: unknown): value is DocNode {
+	if (typeof value !== 'object' || value === null) return false;
+	if (!('type' in value)) return false;
+	return typeof value.type === 'string';
+}
+
+function wrapImages(node: DocNode, parentType: string): void {
+	if (!Array.isArray(node.content)) return;
+	node.content = node.content.flatMap((child) => {
+		if (!isDocNode(child)) return [child];
+		if (child.type === 'image' && parentType !== 'paragraph' && parentType !== 'heading') {
+			return [{ type: 'paragraph', content: [child] }];
+		}
+		wrapImages(child, child.type);
+		return [child];
+	});
+}
+
+// Wrap stray image blocks in paragraphs; returns a plain-JSON doc.
+export function normalizeDoc(input: unknown): Json {
+	const clone = structuredClone(input) as DocNode;
+	if (!isDocNode(clone) || clone.type !== 'doc' || !Array.isArray(clone.content)) {
+		return { type: 'doc', content: [{ type: 'paragraph' }] } as unknown as Json;
+	}
+	wrapImages(clone, 'doc');
+	return clone as unknown as Json;
+}
+
+function hasVisibleText(node: DocNode): boolean {
+	if (typeof node.text === 'string' && node.text.trim().length > 0) return true;
+	if (node.type === 'image' || node.type === 'math') return true;
+	return (
+		Array.isArray(node.content) &&
+		node.content.some((child) => isDocNode(child) && hasVisibleText(child))
+	);
+}
+
+// True when the doc holds no text, image, or math.
+export function isEmptyDoc(input: unknown): boolean {
+	if (!isDocNode(input) || input.type !== 'doc' || !Array.isArray(input.content)) return true;
+	return !input.content.some((child) => isDocNode(child) && hasVisibleText(child));
+}

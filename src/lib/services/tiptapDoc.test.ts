@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { isEmptyDoc, normalizeDoc } from './tiptapDoc';
+
+describe('normalizeDoc', () => {
+	it('wraps a top-level image in a paragraph', () => {
+		const out = normalizeDoc({
+			type: 'doc',
+			content: [{ type: 'image', attrs: { path: 'abc/1.png' } }]
+		}) as unknown as { content: { type: string; content?: { type: string }[] }[] };
+		expect(out.content[0].type).toBe('paragraph');
+		expect(out.content[0].content?.[0].type).toBe('image');
+	});
+
+	it('wraps an image sitting directly in a list item', () => {
+		const out = normalizeDoc({
+			type: 'doc',
+			content: [
+				{
+					type: 'bulletList',
+					content: [
+						{
+							type: 'listItem',
+							content: [{ type: 'image', attrs: { path: 'abc/1.png' } }]
+						}
+					]
+				}
+			]
+		}) as unknown as {
+			content: { content: { content: { type: string }[] }[] }[];
+		};
+		expect(out.content[0].content[0].content[0].type).toBe('paragraph');
+	});
+
+	it('leaves paragraph images and headings untouched', () => {
+		const doc = {
+			type: 'doc',
+			content: [
+				{ type: 'paragraph', content: [{ type: 'image', attrs: { path: 'abc/1.png' } }] },
+				{ type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Halo' }] }
+			]
+		};
+		expect(normalizeDoc(doc)).toEqual(doc);
+	});
+
+	it('falls back to an empty doc for non-doc input', () => {
+		expect(normalizeDoc(null)).toEqual({ type: 'doc', content: [{ type: 'paragraph' }] });
+		expect(normalizeDoc({ type: 'paragraph' })).toEqual({
+			type: 'doc',
+			content: [{ type: 'paragraph' }]
+		});
+	});
+});
+
+describe('isEmptyDoc', () => {
+	it('treats empty paragraphs and whitespace as empty', () => {
+		expect(isEmptyDoc({ type: 'doc', content: [{ type: 'paragraph' }] })).toBe(true);
+		expect(
+			isEmptyDoc({
+				type: 'doc',
+				content: [{ type: 'paragraph', content: [{ type: 'text', text: '   ' }] }]
+			})
+		).toBe(true);
+	});
+
+	it('detects text, image, and math as content', () => {
+		const text = {
+			type: 'doc',
+			content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Halo' }] }]
+		};
+		const image = {
+			type: 'doc',
+			content: [{ type: 'paragraph', content: [{ type: 'image', attrs: { path: 'a/b.png' } }] }]
+		};
+		const math = {
+			type: 'doc',
+			content: [{ type: 'paragraph', content: [{ type: 'math', attrs: { latex: 'x^2' } }] }]
+		};
+		expect(isEmptyDoc(text)).toBe(false);
+		expect(isEmptyDoc(image)).toBe(false);
+		expect(isEmptyDoc(math)).toBe(false);
+		expect(isEmptyDoc(null)).toBe(true);
+	});
+});
