@@ -416,3 +416,15 @@ export async function getSubmissionBody(id: string): Promise<{
 		error: null
 	};
 }
+
+// Author deletes own content. RLS allows draft/revisi/ditolak (plus admin).
+// Storage assets orphan on purpose — a cleanup job owns that, not the UI.
+export async function deleteOwnContent(id: string): Promise<{ error: string | null }> {
+	const {
+		data: { user }
+	} = await supabase.auth.getUser();
+	if (!user) return { error: 'Not signed in' };
+
+	const { error } = await supabase.from('content').delete().eq('id', id);
+	return { error: error?.message ?? null };
+}

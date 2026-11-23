@@ -263,6 +263,38 @@
 		reviewQuote = '';
 	}
 
+	// Author Resubmit (own draft/revisi rows only)
+	async function resubmit(id: string) {
+		if (actingId !== null) return;
+		actingId = id;
+		actionError = null;
+		const { submitForReview } = await import('#lib/services/review');
+		const { error } = await submitForReview(id);
+		actingId = null;
+		if (error) {
+			actionError = error;
+			return;
+		}
+		mine = mine.map((item) => (item.id === id ? { ...item, status: 'direview' } : item));
+	}
+
+	// Author Delete (own draft/revisi/ditolak rows; RLS enforces)
+	async function removeMine(id: string) {
+		if (actingId !== null) return;
+		if (!confirm('Hapus kiriman ini permanen? Aksi ini tidak bisa dibatalkan.')) return;
+		actingId = id;
+		actionError = null;
+		const { deleteOwnContent } = await import('#lib/services/contributions');
+		const { error } = await deleteOwnContent(id);
+		actingId = null;
+		if (error) {
+			actionError = error;
+			return;
+		}
+		mine = mine.filter((item) => item.id !== id);
+		if (detail?.id === id) detail = null;
+	}
+
 	// Composer Navigation — web composer is articles-only; bank soal paused,
 	// materi/learning arrives via Naskah bundles (see NASKAH-BLUEPRINT.md).
 	function openComposer() {
@@ -870,12 +902,38 @@
 					</div>
 				{/if}
 				<div class="mt-1 flex flex-wrap items-center justify-between gap-2">
-					<a
-						href={resolve('/contribute/[id]', { id: detailTulisan.id })}
-						class="text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
-					>
-						Lanjut edit
-					</a>
+					<div class="flex flex-wrap items-center gap-3">
+						<a
+							href={resolve('/contribute/[id]', { id: detailTulisan.id })}
+							class="text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
+						>
+							Lanjut edit
+						</a>
+						{#if detailTulisan.status === 'draft' || detailTulisan.status === 'revisi'}
+							<button
+								type="button"
+								disabled={actingId !== null}
+								onclick={() => resubmit(detailTulisan.id)}
+								class="text-[11px] font-semibold text-emerald-600 transition hover:text-emerald-700 focus:underline focus:outline-none disabled:opacity-50"
+							>
+								{actingId === detailTulisan.id
+									? 'Mengirim...'
+									: detailTulisan.status === 'revisi'
+										? 'Ajukan lagi'
+										: 'Ajukan review'}
+							</button>
+						{/if}
+						{#if detailTulisan.status === 'draft' || detailTulisan.status === 'revisi' || detailTulisan.status === 'ditolak'}
+							<button
+								type="button"
+								disabled={actingId !== null}
+								onclick={() => removeMine(detailTulisan.id)}
+								class="text-[11px] font-semibold text-red-500 transition hover:text-red-600 focus:underline focus:outline-none disabled:opacity-50"
+							>
+								Hapus
+							</button>
+						{/if}
+					</div>
 					{#if isModerator && detailTulisan.status === 'direview'}
 						<div
 							class="flex w-full flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/60 p-3"

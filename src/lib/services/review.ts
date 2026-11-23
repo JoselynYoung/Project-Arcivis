@@ -62,7 +62,7 @@ export async function submitForReview(id: string): Promise<{ error: string | nul
 		.update({ status: 'direview' })
 		.eq('id', id)
 		.eq('author_id', user.id)
-		.eq('status', 'draft');
+		.in('status', ['draft', 'revisi']);
 
 	return { error: error?.message ?? null };
 }

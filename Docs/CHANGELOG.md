@@ -9,8 +9,9 @@ All notable changes to Arcivis are documented in this file. Format follows [Keep
     ### Added
 
     - Perbaiki validator `0033` (node teks ber-mark lolos) dan `0034` (variabel `value` di `validate_editor_marks` diganti `attr_value` — bentrok nama kolom "column reference value is ambiguous"); `normalizeDoc` juga membersihkan kunci asing di klien.
-	- Catatan review per bagian (`review_notes`, migrasi `0035`): moderator boleh menyertakan pesan opsional + kutipan bagian saat revisi/tolak; riwayat tampil di dialog kiriman untuk penulis dan moderator.
-	- Dialog kiriman: isi lengkap tampil + scroll penuh dialog; `normalizeDoc` angkat anak blockquote non-paragraf jadi sibling (heading/list utuh, "Invalid child inside blockquote" hilang).
+    - Catatan review per bagian (`review_notes`, migrasi `0035`): moderator boleh menyertakan pesan opsional + kutipan bagian saat revisi/tolak; riwayat tampil di dialog kiriman untuk penulis dan moderator.
+    - Dialog kiriman: isi lengkap tampil + scroll penuh dialog; `normalizeDoc` angkat anak blockquote non-paragraf jadi sibling (heading/list utuh, "Invalid child inside blockquote" hilang).
+    - Ajukan ulang + hapus kiriman: penulis bisa `Ajukan lagi` dari status revisi dan `Hapus` permanen (draft/revisi/ditolak, konfirmasi dulu) di dialog antrean dan profil; `submitForReview` terima draft + revisi, `deleteOwnContent` ikut RLS.
 
 ### Changed
 
