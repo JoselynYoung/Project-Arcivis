@@ -3,11 +3,12 @@
 	import { resolve } from '$app/paths';
 	import { PenLine, ChevronDown } from '@lucide/svelte';
 	import EditorToolbar from '#lib/components/EditorToolbar.svelte';
-	import ContentBody from '#lib/components/ContentBody.svelte';
+	import MarkdownLiveEditor, {
+		type LiveEditorApi
+	} from '#lib/components/MarkdownLiveEditor.svelte';
 	import { getPublicSubjects } from '#lib/services/subjects';
 	import { updateOwnContent, docToPlainText } from '#lib/services/revisions';
-	import { buildDraftBody, uploadBodyImage } from '#lib/services/contributions';
-	import type { Json } from '#lib/types/database.types';
+	import { uploadBodyImage } from '#lib/services/contributions';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -16,7 +17,7 @@
 	let title = $state('');
 	let description = $state('');
 	let bodyText = $state('');
-	let bodyEl = $state<HTMLTextAreaElement | null>(null);
+	let liveApi = $state<LiveEditorApi | null>(null);
 	let bodyImageInput = $state<HTMLInputElement | null>(null);
 	let loaded = $state(false);
 	let subjects = $state<{ id: string; name: string }[]>([]);
@@ -37,18 +38,13 @@
 			else subjects = list;
 		});
 	});
-	// Cursor Snippet Insert
+	// Cursor Snippet Insert — routed into the live editor (inline render).
 	function insertAtCursor(snippet: string, cursorBack = 0) {
-		const current = bodyText;
-		const el = bodyEl;
-		const start = el?.selectionStart ?? current.length;
-		const end = el?.selectionEnd ?? current.length;
-		bodyText = current.slice(0, start) + snippet + current.slice(end);
-		const caret = start + snippet.length - cursorBack;
-		requestAnimationFrame(() => {
-			el?.focus();
-			el?.setSelectionRange(caret, caret);
-		});
+		if (liveApi) {
+			liveApi.insertAtCursor(snippet, cursorBack);
+			return;
+		}
+		bodyText = bodyText + snippet;
 	}
 
 	// Body Image Upload Handler
@@ -64,17 +60,6 @@
 		}
 		insertAtCursor(`\n\n![gambar](${path})\n\n`);
 	}
-
-	// Live Preview — re-renders bodyText on every keystroke; upload-independent.
-	function toPreviewBody(text: string): Json | null {
-		if (text.trim().length === 0) return null;
-		try {
-			return buildDraftBody(text);
-		} catch {
-			return null;
-		}
-	}
-	let previewBody = $derived(toPreviewBody(bodyText));
 
 	async function submit(event: Event) {
 		event.preventDefault();
@@ -178,30 +163,7 @@
 						onchange={onBodyImagePicked}
 						aria-label="Pilih gambar isi"
 					/>
-					<div class="grid items-start gap-4 lg:grid-cols-2">
-						<textarea
-							bind:this={bodyEl}
-							aria-labelledby="edit-body-label"
-							required
-							bind:value={bodyText}
-							rows={10}
-							class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 font-mono text-[13px] leading-relaxed text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
-						></textarea>
-						<div class="flex flex-col gap-1.5 lg:sticky lg:top-4" aria-live="polite">
-							<span class="text-sm font-medium text-slate-700">Pratinjau langsung</span>
-							{#if previewBody}
-								<div class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3">
-									<ContentBody body={previewBody} editorSchemaVersion={1} />
-								</div>
-							{:else}
-								<p
-									class="rounded-xl border border-dashed border-slate-200 px-4 py-3 text-sm text-slate-400"
-								>
-									Pratinjau muncul saat kamu mengetik — tanpa perlu mengunggah dulu.
-								</p>
-							{/if}
-						</div>
-					</div>
+					<MarkdownLiveEditor bind:value={bodyText} bind:api={liveApi} />
 				</div>
 				<button
 					type="submit"
