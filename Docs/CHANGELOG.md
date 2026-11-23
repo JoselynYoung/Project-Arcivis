@@ -4,7 +4,11 @@ All notable changes to Arcivis are documented in this file. Format follows [Keep
 
 ---
 
-## [Unreleased]
+    ## [Unreleased]
+
+    ### Added
+
+    - Composer toolbar (`EditorToolbar` + `MathPalette`, shared by `/contribute/new` and `/contribute/[id]`): H1-H6, bold/italic/underline/strike/code, quote, bullet/numbered lists (incl. `*`, `•`, `a.` markers), links, single-button image upload, inline (`Σ`) and block (`$$`) math, and a symbol/equation picker. Requires migrations `0031_heading_levels_1_to_6.sql` and `0032_editor_marks_strike_code_link.sql` on the live database.
 
 ### Changed
 

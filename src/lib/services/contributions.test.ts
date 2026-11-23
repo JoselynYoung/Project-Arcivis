@@ -66,6 +66,45 @@ describe('buildDraftBody rich blocks', () => {
 		expect(leaves[0]).toMatchObject({ text: 'tebal', marks: [{ type: 'bold' }] });
 		expect(leaves[2]).toMatchObject({ text: 'miring', marks: [{ type: 'italic' }] });
 	});
+	it('parses underline, strike, and code marks', () => {
+		const doc = buildDraftBody('__garis__ dan ~~coret~~ dan `kode`') as unknown as {
+			content: { content: { text: string; marks?: { type: string }[] }[] }[];
+		};
+		const leaves = doc.content[0].content;
+		expect(leaves[0]).toMatchObject({ text: 'garis', marks: [{ type: 'underline' }] });
+		expect(leaves[2]).toMatchObject({ text: 'coret', marks: [{ type: 'strike' }] });
+		expect(leaves[4]).toMatchObject({ text: 'kode', marks: [{ type: 'code' }] });
+	});
+
+	it('parses safe links and keeps unsafe ones literal', () => {
+		const doc = buildDraftBody(
+			'[Arcivis](https://example.com) dan [x](javascript:alert(1))'
+		) as unknown as {
+			content: {
+				content: { text: string; marks?: { type: string; attrs?: { href: string } }[] }[];
+			}[];
+		};
+		const leaves = doc.content[0].content;
+		expect(leaves[0]).toMatchObject({
+			text: 'Arcivis',
+			marks: [{ type: 'link', attrs: { href: 'https://example.com' } }]
+		});
+		expect(leaves.some((leaf) => leaf.text.includes('javascript:'))).toBe(true);
+	});
+
+	it('parses inline math inside text', () => {
+		const doc = buildDraftBody('Luas $x^2$ meter') as unknown as {
+			content: { content: { type: string; text?: string; attrs?: { latex: string } }[] }[];
+		};
+		expect(doc.content[0].content[1]).toMatchObject({ type: 'math', attrs: { latex: 'x^2' } });
+	});
+
+	it('builds alpha and symbol bullet lists as ordered and bullet lists', () => {
+		const doc = buildDraftBody('a. satu\nb. dua\n\n- tiga\n* empat') as unknown as {
+			content: { type: string }[];
+		};
+		expect(doc.content.map((node) => node.type)).toEqual(['orderedList', 'bulletList']);
+	});
 });
 
 describe('mapMyContributionRow', () => {
