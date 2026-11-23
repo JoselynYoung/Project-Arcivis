@@ -3,16 +3,6 @@ import type { Json } from '#lib/types/database.types';
 
 export type ContributionType = 'article' | 'learning';
 
-export interface ContributionDraft {
-	type: ContributionType;
-	title: string;
-	subjectId: string | null;
-	description: string;
-	bodyText: string;
-	coverFile?: File | null;
-	tagIds?: string[];
-}
-
 // Markdown-lite to Tiptap v1: blank line = block break; `# `..`###### `
 // headings (levels 1-6, validator 0031); `> ` quote lines merge into one blockquote;
 // `- ` and `1. ` list items merge into bullet/ordered lists;
@@ -338,72 +328,6 @@ export async function finalizeDraft(input: FinalizeInput): Promise<{ error: stri
 	return { error: null };
 }
 
-export async function submitContribution(
-	draft: ContributionDraft
-): Promise<{ data: { id: string } | null; error: string | null }> {
-	const title = draft.title.trim();
-
-	if (title.length === 0) {
-		return { data: null, error: 'Judul tidak boleh kosong.' };
-	}
-
-	if (title.length > 200) {
-		return { data: null, error: 'Judul terlalu panjang (maksimal 200 karakter).' };
-	}
-
-	let body: Json;
-	try {
-		body = buildDraftBody(draft.bodyText);
-	} catch {
-		return {
-			data: null,
-			error: 'Isi tulisan tidak boleh kosong.'
-		};
-	}
-
-	const {
-		data: { user }
-	} = await supabase.auth.getUser();
-	if (!user) return { data: null, error: 'Not signed in' };
-
-	let coverUrl: string | null = null;
-	if (draft.coverFile) {
-		const uploaded = await uploadCover(draft.coverFile, user.id);
-		if (uploaded.error) return { data: null, error: uploaded.error };
-		coverUrl = uploaded.data;
-	}
-
-	const { data, error } = await supabase
-		.from('content')
-		.insert({
-			type: draft.type,
-			title,
-			subject_id: draft.subjectId,
-			description: draft.description.trim() || null,
-			body: body as Json,
-			cover_image: coverUrl,
-			editor_schema_version: 1,
-			status: 'draft',
-			author_id: user.id
-		})
-		.select('id')
-		.single();
-
-	if (error) {
-		return { data: null, error: error.message };
-	}
-
-	const row = data as unknown as { id: string };
-	const tagIds = draft.tagIds ?? [];
-	if (tagIds.length > 0) {
-		const { error: tagError } = await supabase
-			.from('content_tags')
-			.insert(tagIds.map((tagId) => ({ content_id: row.id, tag_id: tagId })));
-		if (tagError) return { data: { id: row.id }, error: tagError.message };
-	}
-
-	return { data: { id: row.id }, error: null };
-}
 export interface MyContribution {
 	id: string;
 	title: string;
