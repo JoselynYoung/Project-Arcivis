@@ -9,6 +9,7 @@ All notable changes to Arcivis are documented in this file. Format follows [Keep
     ### Added
 
     - Konektivitas Naskah tahap 1 (tanpa consumer): komposer web kini articles-only ala Medium — opsi "Buat materi" dinonaktifkan dengan catatan "Segera via Naskah"; `type=learning` tidak lagi diterima dari URL. Sisi mainApp: layanan `importBundle`/`validateBundleManifest` (bundle v1: `formatVersion`, judul, markdown isi, soal terstruktur) siap menelan bundle Naskah kapan pun ia ada — validasi murni sudah dites, impor DB memakai `finalizeDraft` + `submitBankQuestion` yang sudah ada.
+    - Komposer articles: toolbar bersama (`EditorToolbar`, tanpa fungsi matematika) + pratinjau langsung berdampingan dengan editor di `/contribute/new` dan `/contribute/[id]`; bank soal web ditutup sementara (riwayat + layanan impor bundle tetap utuh).
 
 ### Changed
 

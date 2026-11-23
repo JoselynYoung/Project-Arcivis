@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Quote, List, ListOrdered, Link2, Upload, Sigma } from '@lucide/svelte';
-	import MathPalette from './MathPalette.svelte';
+	import { Quote, List, ListOrdered, Link2, Upload } from '@lucide/svelte';
 
 	let {
 		onInsert,
@@ -151,25 +150,5 @@
 		>
 			<Upload size={16} aria-hidden="true" />
 		</button>
-	</div>
-	<span class={divider} aria-hidden="true"></span>
-	<div class="flex items-center" role="group" aria-label="Rumus">
-		<button
-			type="button"
-			onclick={() => onInsert('$$', 1)}
-			title="Rumus sebaris"
-			aria-label="Rumus sebaris"
-			class={btn}
-		>
-			<Sigma size={16} aria-hidden="true" />
-		</button>
-		<button
-			type="button"
-			onclick={() => onInsert('\n\n$$$$\n\n', 4)}
-			title="Rumus blok"
-			aria-label="Rumus blok"
-			class="{textBtn} font-mono font-bold">$$</button
-		>
-		<MathPalette onPick={onInsert} />
 	</div>
 </div>
