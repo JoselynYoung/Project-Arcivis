@@ -1,5 +1,18 @@
 <script lang="ts">
-	import { PenLine } from '@lucide/svelte';
+	import {
+		PenLine,
+		ArrowLeft,
+		Heading1,
+		Heading2,
+		Heading3,
+		Bold,
+		Italic,
+		Quote,
+		List,
+		ListOrdered,
+		ImagePlus,
+		Upload
+	} from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -335,9 +348,51 @@
 		<div class="py-4">
 			<a
 				href={resolve('/contribute')}
-				class="text-sm font-medium text-slate-600 hover:text-slate-800">← Contribute</a
+				class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-slate-800"
 			>
-			<h1 class="mt-3 text-2xl font-bold text-slate-900">Buat kontribusi</h1>
+				<ArrowLeft size={14} aria-hidden="true" /> Contribute
+			</a>
+			<h1 class="mt-8 text-3xl font-semibold tracking-tight text-slate-900">
+				Apa yang ingin kamu bagikan?
+			</h1>
+			{#if kirimKind === 'tulisan'}
+				<div
+					aria-label="Tahapan kontribusi"
+					class="mt-7 flex items-center gap-3 text-sm font-medium"
+				>
+					<span
+						class="inline-flex items-center gap-2 {step === 1
+							? 'text-slate-800'
+							: 'text-slate-400'}"
+					>
+						<span
+							class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
+							1
+								? 'bg-primary-600 text-white'
+								: 'bg-slate-100 text-slate-400'}"
+						>
+							1
+						</span>
+						Deskripsi
+					</span>
+					<span class="h-px flex-1 bg-slate-200" aria-hidden="true"></span>
+					<span
+						class="inline-flex items-center gap-2 {step === 2
+							? 'text-slate-800'
+							: 'text-slate-400'}"
+					>
+						<span
+							class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
+							2
+								? 'bg-primary-600 text-white'
+								: 'bg-slate-100 text-slate-400'}"
+						>
+							2
+						</span>
+						Isi
+					</span>
+				</div>
+			{/if}
 		</div>
 
 		<section aria-label="Tulis" id="kirim" class="mb-5 scroll-mt-4">
@@ -606,48 +661,120 @@
 					class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
 				>
 					<div class="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Format tulisan">
-						<button
-							type="button"
-							onclick={() => insertAtCursor('\n\n# ', 0)}
-							title="Judul"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50"
-							>H</button
+						<div
+							class="mr-1 flex items-center gap-1 rounded-lg bg-slate-50 p-1"
+							role="group"
+							aria-label="Judul"
 						>
-						<button
-							type="button"
-							onclick={() => insertAtCursor('**teks**', 2)}
-							title="Tebal"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50"
-							>B</button
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n# ', 0)}
+								title="Judul 1"
+								aria-label="Judul 1"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Heading1 size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n## ', 0)}
+								title="Judul 2"
+								aria-label="Judul 2"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Heading2 size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n### ', 0)}
+								title="Judul 3"
+								aria-label="Judul 3"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Heading3 size={16} aria-hidden="true" />
+							</button>
+						</div>
+						<div
+							class="mr-1 flex items-center gap-1 rounded-lg bg-slate-50 p-1"
+							role="group"
+							aria-label="Penekanan"
 						>
-						<button
-							type="button"
-							onclick={() => insertAtCursor('*teks*', 1)}
-							title="Miring"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600 italic hover:bg-slate-50"
-							>I</button
+							<button
+								type="button"
+								onclick={() => insertAtCursor('**teks**', 2)}
+								title="Tebal"
+								aria-label="Tebal"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Bold size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('*teks*', 1)}
+								title="Miring"
+								aria-label="Miring"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Italic size={16} aria-hidden="true" />
+							</button>
+						</div>
+						<div
+							class="mr-1 flex items-center gap-1 rounded-lg bg-slate-50 p-1"
+							role="group"
+							aria-label="Struktur"
 						>
-						<button
-							type="button"
-							onclick={() => insertAtCursor('\n\n> ', 0)}
-							title="Kutipan"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50"
-							>“ ”</button
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n- ', 0)}
+								title="Daftar poin"
+								aria-label="Daftar poin"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<List size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n1. ', 0)}
+								title="Daftar bernomor"
+								aria-label="Daftar bernomor"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<ListOrdered size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n> ', 0)}
+								title="Kutipan"
+								aria-label="Kutipan"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Quote size={16} aria-hidden="true" />
+							</button>
+						</div>
+						<div
+							class="flex items-center gap-1 rounded-lg bg-slate-50 p-1"
+							role="group"
+							aria-label="Media"
 						>
-						<button
-							type="button"
-							onclick={() => insertAtCursor('\n\n- ', 0)}
-							title="Daftar"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50"
-							>• Daftar</button
-						>
-						<button
-							type="button"
-							onclick={() => imageInput?.click()}
-							title="Sisipkan gambar"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50"
-							>🖼</button
-						>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n![gambar]()', 1)}
+								title="Sisipkan gambar (tautan)"
+								aria-label="Sisipkan gambar"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<ImagePlus size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => imageInput?.click()}
+								title="Unggah gambar"
+								aria-label="Unggah gambar"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Upload size={16} aria-hidden="true" />
+							</button>
+						</div>
 					</div>
 					<input
 						bind:this={imageInput}
@@ -661,7 +788,9 @@
 						bind:this={bodyEl}
 						bind:value={bodyText}
 						rows={12}
-						placeholder="Tulis di sini…"
+						placeholder={type === 'learning'
+							? 'Mulai tulis materi belajarmu di sini...'
+							: 'Mulai tulis artikelmu di sini...'}
 						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 font-mono text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none"
 					></textarea>
 					{#if formError}
@@ -669,23 +798,26 @@
 							{formError}
 						</p>
 					{/if}
-					<div class="flex gap-2">
+					<div class="flex flex-col gap-2 sm:flex-row">
 						<button
 							type="button"
 							onclick={() => (step = 1)}
-							class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+							class="inline-flex h-11 items-center gap-2 self-start rounded-lg px-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 focus:outline-none sm:self-auto"
 						>
-							← Kembali
+							<ArrowLeft size={16} aria-hidden="true" />Kembali ke detail
 						</button>
 						<button
 							type="button"
 							onclick={publish}
 							disabled={sending}
-							class="flex-1 rounded-xl bg-primary-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
+							class="h-11 flex-1 rounded-xl bg-primary-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
 						>
-							{sending ? 'Menerbitkan...' : 'Terbitkan'}
+							{sending ? 'Mengirim...' : 'Kirim kontribusi'}
 						</button>
 					</div>
+					<p class="text-xs leading-5 text-slate-400">
+						Terkirim sebagai draft dan masuk antrean review.
+					</p>
 				</div>
 			{/if}
 		</section>
