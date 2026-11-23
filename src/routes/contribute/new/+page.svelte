@@ -6,12 +6,15 @@
 		Heading1,
 		Heading2,
 		Heading3,
+		Heading4,
+		Heading5,
+		Heading6,
 		Bold,
 		Italic,
 		Quote,
 		List,
 		ListOrdered,
-		ImagePlus,
+		Sigma,
 		Upload
 	} from '@lucide/svelte';
 	import { goto } from '$app/navigation';
@@ -407,32 +410,6 @@
 					Soal terkirim sebagai draft.
 				</p>
 			{/if}
-			<div class="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-				<button
-					type="button"
-					onclick={() => {
-						kirimKind = 'tulisan';
-						step = 1;
-					}}
-					aria-pressed={kirimKind === 'tulisan'}
-					class="rounded-lg py-2 text-sm font-semibold transition-colors {kirimKind === 'tulisan'
-						? 'bg-white text-slate-800 shadow-sm'
-						: 'text-slate-500 hover:text-slate-700'}"
-				>
-					Tulisan
-				</button>
-				<button
-					type="button"
-					onclick={() => (kirimKind = 'soal')}
-					aria-pressed={kirimKind === 'soal'}
-					class="rounded-lg py-2 text-sm font-semibold transition-colors {kirimKind === 'soal'
-						? 'bg-white text-slate-800 shadow-sm'
-						: 'text-slate-500 hover:text-slate-700'}"
-				>
-					Soal
-				</button>
-			</div>
-
 			{#if kirimKind === 'soal'}
 				<form
 					onsubmit={submitSoal}
@@ -567,28 +544,6 @@
 						onchange={onCoverPicked}
 						aria-label="Pilih gambar sampul"
 					/>
-					<div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-						<button
-							type="button"
-							onclick={() => (type = 'article')}
-							aria-pressed={type === 'article'}
-							class="rounded-lg py-2 text-sm font-semibold transition-colors {type === 'article'
-								? 'bg-white text-slate-800 shadow-sm'
-								: 'text-slate-500 hover:text-slate-700'}"
-						>
-							Artikel
-						</button>
-						<button
-							type="button"
-							onclick={() => (type = 'learning')}
-							aria-pressed={type === 'learning'}
-							class="rounded-lg py-2 text-sm font-semibold transition-colors {type === 'learning'
-								? 'bg-white text-slate-800 shadow-sm'
-								: 'text-slate-500 hover:text-slate-700'}"
-						>
-							Materi
-						</button>
-					</div>
 					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
 						Judul
 						<input
@@ -722,6 +677,33 @@
 							>
 								<Heading3 size={16} aria-hidden="true" />
 							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n#### ', 0)}
+								title="Judul 4"
+								aria-label="Judul 4"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Heading4 size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n##### ', 0)}
+								title="Judul 5"
+								aria-label="Judul 5"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Heading5 size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n###### ', 0)}
+								title="Judul 6"
+								aria-label="Judul 6"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Heading6 size={16} aria-hidden="true" />
+							</button>
 						</div>
 						<div
 							class="mr-1 flex items-center gap-1 rounded-lg bg-slate-50 p-1"
@@ -781,24 +763,30 @@
 							</button>
 						</div>
 						<div
+							class="mr-1 flex items-center gap-1 rounded-lg bg-slate-50 p-1"
+							role="group"
+							aria-label="Rumus"
+						>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n$$$$', 2)}
+								title="Rumus matematika"
+								aria-label="Rumus matematika"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Sigma size={16} aria-hidden="true" />
+							</button>
+						</div>
+						<div
 							class="flex items-center gap-1 rounded-lg bg-slate-50 p-1"
 							role="group"
 							aria-label="Media"
 						>
 							<button
 								type="button"
-								onclick={() => insertAtCursor('\n\n![gambar]()', 1)}
-								title="Sisipkan gambar (tautan)"
-								aria-label="Sisipkan gambar"
-								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
-							>
-								<ImagePlus size={16} aria-hidden="true" />
-							</button>
-							<button
-								type="button"
 								onclick={() => imageInput?.click()}
-								title="Unggah gambar"
-								aria-label="Unggah gambar"
+								title="Sisipkan gambar"
+								aria-label="Sisipkan gambar"
 								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
 							>
 								<Upload size={16} aria-hidden="true" />
