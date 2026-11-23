@@ -103,15 +103,11 @@
 		if (signedIn === null) return;
 		presetLoaded = true;
 		const kind = page.url.searchParams.get('kind');
-		const typeParam = page.url.searchParams.get('type');
+		// Web composer is articles-only; materi/learning arrives via Naskah bundles.
 		if (kind === 'soal') {
 			kirimKind = 'soal';
-		} else if (kind === 'tulisan') {
+		} else {
 			kirimKind = 'tulisan';
-		}
-		if (typeParam === 'article' || typeParam === 'learning') {
-			type = typeParam;
-			if (kind !== 'soal') kirimKind = 'tulisan';
 		}
 	});
 
@@ -641,9 +637,7 @@
 						bind:this={bodyEl}
 						bind:value={bodyText}
 						rows={12}
-						placeholder={type === 'learning'
-							? 'Mulai tulis materi belajarmu di sini...'
-							: 'Mulai tulis artikelmu di sini...'}
+						placeholder="Mulai tulis artikelmu di sini..."
 						class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 font-mono text-[13px] leading-relaxed text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 					></textarea>
 					{#if formError}
