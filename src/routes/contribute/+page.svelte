@@ -1,13 +1,23 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { BookOpen, PenLine, Plus, X, CircleHelp, FileText, Layers } from '@lucide/svelte';
+	import {
+		BookOpen,
+		PenLine,
+		Plus,
+		X,
+		CircleHelp,
+		FileText,
+		Layers,
+		ChevronRight
+	} from '@lucide/svelte';
 	import AuthNotice from '#lib/components/AuthNotice.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import FilterBar from '#lib/components/FilterBar.svelte';
 	import { getMyContributions, type MyContribution } from '#lib/services/contributions';
 	import { getMyBankQuestions, type BankQuestion } from '#lib/services/bank';
-	import { getMyRole, CONTRIBUTOR_ROLES } from '#lib/services/profile';
+	import { getMyRole, getProfil, CONTRIBUTOR_ROLES, MODERATOR_ROLES } from '#lib/services/profile';
+	import { decideReview, type ReviewDecision } from '#lib/services/review';
 	import { supabase } from '#lib/services/supabaseClient';
 
 	type TabId = 'soal' | 'article' | 'materi';
@@ -26,6 +36,14 @@
 	let isSortDropdownOpen = $state(false);
 	let statusFilter = $state('Semua');
 	let composerOpen = $state(false);
+	let queueFilter = $state<'pending' | 'all'>('pending');
+	let displayName = $state('Saya');
+	let detail = $state<{ kind: 'soal' | 'tulisan'; id: string } | null>(null);
+	let expandedId = $state<string | null>(null);
+	let actingId = $state<string | null>(null);
+	let actionError = $state<string | null>(null);
+
+	const isModerator = $derived(role !== null && MODERATOR_ROLES.includes(role));
 
 	const tabMeta: Record<TabId, { label: string; placeholder: string }> = {
 		soal: { label: 'Bank soal', placeholder: 'Cari soal, topik, atau materi...' },
@@ -49,11 +67,14 @@
 		);
 	}
 
+	const inQueue = (status: string) => queueFilter === 'all' || status === 'direview';
+
 	const bankVisible = $derived(
 		sortByDate(
 			questions.filter(
 				(question) =>
 					question.status !== 'diverifikasi' &&
+					inQueue(question.status) &&
 					(statusFilter === 'Semua' || bankStatusLabel(question.status) === statusFilter) &&
 					(query.trim() === '' ||
 						`${question.text} ${question.topic} ${question.subject}`
@@ -70,6 +91,7 @@
 				(item) =>
 					item.type === 'article' &&
 					item.status !== 'diverifikasi' &&
+					inQueue(item.status) &&
 					(statusFilter === 'Semua' || statusLabel(item.status) === statusFilter) &&
 					(query.trim() === '' || item.title.toLowerCase().includes(query.trim().toLowerCase()))
 			),
@@ -83,11 +105,23 @@
 				(item) =>
 					item.type === 'learning' &&
 					item.status !== 'diverifikasi' &&
+					inQueue(item.status) &&
 					(statusFilter === 'Semua' || statusLabel(item.status) === statusFilter) &&
 					(query.trim() === '' || item.title.toLowerCase().includes(query.trim().toLowerCase()))
 			),
 			(item) => item.updatedAt
 		)
+	);
+
+	const bankPending = $derived(questions.filter((q) => q.status === 'direview').length);
+	const articlesPending = $derived(
+		mine.filter((i) => i.type === 'article' && i.status === 'direview').length
+	);
+	const materiPending = $derived(
+		mine.filter((i) => i.type === 'learning' && i.status === 'direview').length
+	);
+	const activePending = $derived(
+		activeTab === 'soal' ? bankPending : activeTab === 'article' ? articlesPending : materiPending
 	);
 
 	// Status Label
@@ -114,6 +148,31 @@
 		return 'bg-slate-100 text-slate-500';
 	}
 
+	// Initials + Relative Time
+	function initials(name: string): string {
+		const parts = name.trim().split(/\s+/).filter(Boolean);
+		if (parts.length === 0) return '?';
+		if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+		return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+	}
+
+	function timeAgo(iso: string): string {
+		const diff = Date.now() - new Date(iso).getTime();
+		if (Number.isNaN(diff) || diff < 0) return 'Baru saja';
+		const minutes = Math.floor(diff / 60000);
+		if (minutes < 1) return 'Baru saja';
+		if (minutes < 60) return `${minutes} menit lalu`;
+		const hours = Math.floor(minutes / 60);
+		if (hours < 24) return `${hours} jam lalu`;
+		const days = Math.floor(hours / 24);
+		if (days < 7) return `${days} hari lalu`;
+		return new Date(iso).toLocaleDateString('id-ID', {
+			day: 'numeric',
+			month: 'short',
+			year: 'numeric'
+		});
+	}
+
 	$effect(() => {
 		supabase.auth.getSession().then(async ({ data }) => {
 			signedIn = !!data.session;
@@ -121,6 +180,8 @@
 				role = await getMyRole();
 				const mineResult = await getMyContributions();
 				if (!mineResult.error) mine = mineResult.data;
+				const profilResult = await getProfil();
+				if (profilResult.data) displayName = profilResult.data.nama;
 			}
 		});
 		getMyBankQuestions().then(({ data, error }) => {
@@ -128,6 +189,22 @@
 			else questions = data;
 		});
 	});
+
+	// Moderation Decision (moderator only, direview rows only)
+	async function moderate(id: string, decision: ReviewDecision) {
+		if (actingId !== null) return;
+		actingId = id;
+		actionError = null;
+		const { error } = await decideReview(id, decision);
+		actingId = null;
+		if (error) {
+			actionError = error;
+			return;
+		}
+		mine = mine.map((item) => (item.id === id ? { ...item, status: decision } : item));
+		expandedId = null;
+		if (detail?.id === id) detail = null;
+	}
 
 	// Composer Navigation
 	function openComposer(kind: 'soal' | 'article' | 'materi') {
@@ -207,6 +284,45 @@
 			class="overflow-hidden rounded-2xl border border-slate-200 bg-white/90 shadow-sm backdrop-blur-sm"
 		>
 			<div class="flex flex-col border-b border-slate-100 px-3 pt-3 sm:px-4">
+				<div class="mb-2 flex flex-wrap items-end justify-between gap-2">
+					<p class="text-base font-semibold tracking-tight text-slate-800">Tinjau kiriman</p>
+					<div
+						class="flex rounded-xl bg-slate-100 p-1"
+						role="group"
+						aria-label="Filter status antrean"
+					>
+						<button
+							type="button"
+							aria-pressed={queueFilter === 'pending'}
+							onclick={() => (queueFilter = 'pending')}
+							class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition {queueFilter ===
+							'pending'
+								? 'bg-white text-slate-800 shadow-sm'
+								: 'text-slate-500 hover:text-slate-700'}"
+						>
+							Menunggu
+							<span
+								class="rounded bg-primary-50 px-1.5 py-0.5 text-[10px] font-medium text-primary-700"
+								>{activePending}</span
+							>
+						</button>
+						<button
+							type="button"
+							aria-pressed={queueFilter === 'all'}
+							onclick={() => (queueFilter = 'all')}
+							class="rounded-lg px-3 py-1.5 text-xs font-medium transition {queueFilter === 'all'
+								? 'bg-white text-slate-800 shadow-sm'
+								: 'text-slate-500 hover:text-slate-700'}"
+						>
+							Semua status
+						</button>
+					</div>
+				</div>
+				{#if actionError}
+					<p class="mb-2 rounded-xl bg-red-50 px-4 py-2.5 text-xs text-red-700" role="alert">
+						Gagal menyimpan keputusan: {actionError}
+					</p>
+				{/if}
 				<div class="flex gap-0.5 overflow-x-auto" role="tablist" aria-label="Jenis kontribusi">
 					<button
 						type="button"
@@ -272,17 +388,46 @@
 					{:else}
 						<div class="flex flex-col gap-3">
 							{#each bankVisible as question (question.id)}
-								<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-									<div class="mb-1 flex items-center gap-2 text-xs">
-										<span class="font-medium text-slate-400">{question.subject}</span>
-										{#if question.topic}
-											<span class="text-slate-400">· {question.topic}</span>
-										{/if}
-										<span class="ml-auto font-medium text-slate-500">{question.difficulty}</span>
+								<article
+									class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-sm transition hover:border-primary-200 sm:px-4"
+								>
+									<div class="flex items-start gap-3">
+										<div
+											class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-50 text-[11px] font-bold text-primary-700"
+											aria-hidden="true"
+										>
+											{initials(question.authorName)}
+										</div>
+										<div class="min-w-0 flex-1">
+											<div class="flex flex-wrap items-center justify-between gap-2">
+												<p class="text-[11px] font-medium text-slate-400">
+													{question.subject} <span aria-hidden="true">·</span> Bank soal
+												</p>
+												<span
+													class="rounded-full px-2 py-0.5 text-[10px] font-semibold {statusClass(
+														question.status as MyContribution['status']
+													)}"
+												>
+													{bankStatusLabel(question.status)}
+												</span>
+											</div>
+											<h3 class="mt-1 text-sm leading-snug font-semibold text-slate-800">
+												{question.text}
+											</h3>
+											<p class="mt-1 text-[11px] text-slate-500">
+												oleh <span class="font-medium text-slate-600">{question.authorName}</span
+												><span aria-hidden="true"> · </span>{timeAgo(question.createdAt)}
+											</p>
+											<button
+												type="button"
+												onclick={() => (detail = { kind: 'soal', id: question.id })}
+												class="mt-2 text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
+											>
+												Lihat kiriman
+											</button>
+										</div>
 									</div>
-									<p class="text-sm font-medium text-slate-800">{question.text}</p>
-									<p class="mt-1 text-xs text-slate-400">oleh {question.authorName}</p>
-								</div>
+								</article>
 							{/each}
 						</div>
 					{/if}
@@ -296,22 +441,105 @@
 					{:else}
 						<div class="flex flex-col gap-3">
 							{#each myArticles as item (item.id)}
-								<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-									<div class="mb-1 flex items-center gap-2 text-xs">
-										<span class="font-medium text-slate-400">{item.subject}</span>
-										<span
-											class="ml-auto rounded-full px-2 py-0.5 font-medium {statusClass(
-												item.status
-											)}"
+								<article
+									class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-sm transition hover:border-primary-200 sm:px-4"
+								>
+									<div class="flex items-start gap-3">
+										<div
+											class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-50 text-[11px] font-bold text-primary-700"
+											aria-hidden="true"
 										>
-											{statusLabel(item.status)}
-										</span>
+											{initials(displayName)}
+										</div>
+										<div class="min-w-0 flex-1">
+											<div class="flex flex-wrap items-center justify-between gap-2">
+												<p class="text-[11px] font-medium text-slate-400">
+													{item.subject} <span aria-hidden="true">·</span> Article
+												</p>
+												<span
+													class="rounded-full px-2 py-0.5 text-[10px] font-semibold {statusClass(
+														item.status
+													)}"
+												>
+													{statusLabel(item.status)}
+												</span>
+											</div>
+											<h3 class="mt-1 text-sm leading-snug font-semibold text-slate-800">
+												{item.title}
+											</h3>
+											<p class="mt-1 text-[11px] text-slate-500">
+												oleh <span class="font-medium text-slate-600">{displayName}</span><span
+													aria-hidden="true"
+												>
+													·
+												</span>{timeAgo(item.updatedAt)}
+											</p>
+											<button
+												type="button"
+												onclick={() => (detail = { kind: 'tulisan', id: item.id })}
+												class="mt-2 text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
+											>
+												Lihat kiriman
+											</button>
+											{#if isModerator && item.status === 'direview'}
+												<div class="mt-3 flex justify-end border-t border-slate-100 pt-3">
+													<div class="flex items-center justify-end gap-2">
+														<button
+															type="button"
+															aria-expanded={expandedId === item.id}
+															onclick={() => (expandedId = expandedId === item.id ? null : item.id)}
+															class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-primary-200 hover:bg-primary-50/50 focus:outline-none"
+														>
+															Tindakan
+															<ChevronRight
+																size={13}
+																aria-hidden="true"
+																class="transition-transform duration-300 {expandedId === item.id
+																	? 'rotate-180'
+																	: ''}"
+															/>
+														</button>
+														<div
+															aria-hidden={expandedId !== item.id}
+															class="flex shrink-0 items-center gap-1.5 overflow-hidden transition-all duration-300 ease-out {expandedId ===
+															item.id
+																? 'max-w-80 translate-x-0 opacity-100'
+																: 'max-w-0 translate-x-2 opacity-0'}"
+														>
+															<button
+																type="button"
+																disabled={actingId !== null}
+																tabindex={expandedId === item.id ? 0 : -1}
+																onclick={() => moderate(item.id, 'revisi')}
+																class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-50 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+															>
+																Minta revisi
+															</button>
+															<button
+																type="button"
+																disabled={actingId !== null}
+																tabindex={expandedId === item.id ? 0 : -1}
+																onclick={() => moderate(item.id, 'ditolak')}
+																class="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+															>
+																Tolak
+															</button>
+															<button
+																type="button"
+																disabled={actingId !== null}
+																tabindex={expandedId === item.id ? 0 : -1}
+																onclick={() => moderate(item.id, 'diverifikasi')}
+																class="shrink-0 rounded-lg bg-primary-600 px-2.5 py-2 text-[11px] font-semibold text-white transition hover:bg-primary-700 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+															>
+																{actingId === item.id ? 'Menyimpan...' : 'Setujui'}
+															</button>
+														</div>
+													</div>
+												</div>
+											{/if}
+										</div>
 									</div>
-									<p class="text-sm font-medium text-slate-800">{item.title}</p>
-									{#if item.tags.length > 0}
-										<p class="mt-1 text-xs text-slate-400">{item.tags.join(' · ')}</p>
-									{/if}
-								</div>
+								</article>
 							{/each}
 						</div>
 					{/if}
@@ -325,22 +553,105 @@
 					{:else}
 						<div class="flex flex-col gap-3">
 							{#each myMateri as item (item.id)}
-								<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-									<div class="mb-1 flex items-center gap-2 text-xs">
-										<span class="font-medium text-slate-400">{item.subject}</span>
-										<span
-											class="ml-auto rounded-full px-2 py-0.5 font-medium {statusClass(
-												item.status
-											)}"
+								<article
+									class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-sm transition hover:border-primary-200 sm:px-4"
+								>
+									<div class="flex items-start gap-3">
+										<div
+											class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-50 text-[11px] font-bold text-primary-700"
+											aria-hidden="true"
 										>
-											{statusLabel(item.status)}
-										</span>
+											{initials(displayName)}
+										</div>
+										<div class="min-w-0 flex-1">
+											<div class="flex flex-wrap items-center justify-between gap-2">
+												<p class="text-[11px] font-medium text-slate-400">
+													{item.subject} <span aria-hidden="true">·</span> Materi
+												</p>
+												<span
+													class="rounded-full px-2 py-0.5 text-[10px] font-semibold {statusClass(
+														item.status
+													)}"
+												>
+													{statusLabel(item.status)}
+												</span>
+											</div>
+											<h3 class="mt-1 text-sm leading-snug font-semibold text-slate-800">
+												{item.title}
+											</h3>
+											<p class="mt-1 text-[11px] text-slate-500">
+												oleh <span class="font-medium text-slate-600">{displayName}</span><span
+													aria-hidden="true"
+												>
+													·
+												</span>{timeAgo(item.updatedAt)}
+											</p>
+											<button
+												type="button"
+												onclick={() => (detail = { kind: 'tulisan', id: item.id })}
+												class="mt-2 text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
+											>
+												Lihat kiriman
+											</button>
+											{#if isModerator && item.status === 'direview'}
+												<div class="mt-3 flex justify-end border-t border-slate-100 pt-3">
+													<div class="flex items-center justify-end gap-2">
+														<button
+															type="button"
+															aria-expanded={expandedId === item.id}
+															onclick={() => (expandedId = expandedId === item.id ? null : item.id)}
+															class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-primary-200 hover:bg-primary-50/50 focus:outline-none"
+														>
+															Tindakan
+															<ChevronRight
+																size={13}
+																aria-hidden="true"
+																class="transition-transform duration-300 {expandedId === item.id
+																	? 'rotate-180'
+																	: ''}"
+															/>
+														</button>
+														<div
+															aria-hidden={expandedId !== item.id}
+															class="flex shrink-0 items-center gap-1.5 overflow-hidden transition-all duration-300 ease-out {expandedId ===
+															item.id
+																? 'max-w-80 translate-x-0 opacity-100'
+																: 'max-w-0 translate-x-2 opacity-0'}"
+														>
+															<button
+																type="button"
+																disabled={actingId !== null}
+																tabindex={expandedId === item.id ? 0 : -1}
+																onclick={() => moderate(item.id, 'revisi')}
+																class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-50 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+															>
+																Minta revisi
+															</button>
+															<button
+																type="button"
+																disabled={actingId !== null}
+																tabindex={expandedId === item.id ? 0 : -1}
+																onclick={() => moderate(item.id, 'ditolak')}
+																class="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+															>
+																Tolak
+															</button>
+															<button
+																type="button"
+																disabled={actingId !== null}
+																tabindex={expandedId === item.id ? 0 : -1}
+																onclick={() => moderate(item.id, 'diverifikasi')}
+																class="shrink-0 rounded-lg bg-primary-600 px-2.5 py-2 text-[11px] font-semibold text-white transition hover:bg-primary-700 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+															>
+																{actingId === item.id ? 'Menyimpan...' : 'Setujui'}
+															</button>
+														</div>
+													</div>
+												</div>
+											{/if}
+										</div>
 									</div>
-									<p class="text-sm font-medium text-slate-800">{item.title}</p>
-									{#if item.tags.length > 0}
-										<p class="mt-1 text-xs text-slate-400">{item.tags.join(' · ')}</p>
-									{/if}
-								</div>
+								</article>
 							{/each}
 						</div>
 					{/if}
@@ -349,6 +660,162 @@
 		</section>
 	{/if}
 </div>
+
+{#if detail}
+	{@const detailSoal =
+		detail?.kind === 'soal' ? (questions.find((q) => q.id === detail?.id) ?? null) : null}
+	{@const detailTulisan =
+		detail?.kind === 'tulisan' ? (mine.find((i) => i.id === detail?.id) ?? null) : null}
+	<div
+		class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-sm"
+		role="presentation"
+		onclick={(event) => {
+			if (event.target === event.currentTarget) detail = null;
+		}}
+	>
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="submission-detail-title"
+			class="w-full max-w-xl rounded-2xl border border-white/80 bg-white p-5 shadow-2xl sm:p-7"
+		>
+			{#if detailSoal}
+				<div class="flex items-start justify-between gap-4">
+					<div>
+						<p class="text-xs font-medium text-slate-400">
+							{detailSoal.subject} <span aria-hidden="true">·</span> Bank soal
+						</p>
+						<h2 id="submission-detail-title" class="mt-2 text-xl font-bold text-slate-800">
+							{detailSoal.text}
+						</h2>
+					</div>
+					<div class="flex shrink-0 items-center gap-2">
+						<span
+							class="rounded-full px-2.5 py-1 text-[10px] font-semibold {statusClass(
+								detailSoal.status as MyContribution['status']
+							)}"
+						>
+							{bankStatusLabel(detailSoal.status)}
+						</span>
+						<button
+							type="button"
+							aria-label="Tutup detail kiriman"
+							onclick={() => (detail = null)}
+							class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+						>
+							<X size={17} />
+						</button>
+					</div>
+				</div>
+				<div class="mt-5 flex items-center gap-3 border-b border-slate-100 pb-4">
+					<div
+						class="flex size-10 items-center justify-center rounded-full bg-primary-50 text-xs font-bold text-primary-700"
+						aria-hidden="true"
+					>
+						{initials(detailSoal.authorName)}
+					</div>
+					<div>
+						<p class="text-sm font-semibold text-slate-600">{detailSoal.authorName}</p>
+						<p class="mt-0.5 text-xs text-slate-500">{timeAgo(detailSoal.createdAt)}</p>
+					</div>
+				</div>
+				<div class="flex flex-wrap gap-2 py-5">
+					{#if detailSoal.topic}
+						<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500"
+							>{detailSoal.topic}</span
+						>
+					{/if}
+					<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500"
+						>{detailSoal.difficulty}</span
+					>
+					<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500"
+						>{detailSoal.options.length} pilihan</span
+					>
+				</div>
+			{:else if detailTulisan}
+				<div class="flex items-start justify-between gap-4">
+					<div>
+						<p class="text-xs font-medium text-slate-400">
+							{detailTulisan.subject} <span aria-hidden="true">·</span>
+							{detailTulisan.type === 'learning' ? 'Materi' : 'Article'}
+						</p>
+						<h2 id="submission-detail-title" class="mt-2 text-xl font-bold text-slate-800">
+							{detailTulisan.title}
+						</h2>
+					</div>
+					<div class="flex shrink-0 items-center gap-2">
+						<span
+							class="rounded-full px-2.5 py-1 text-[10px] font-semibold {statusClass(
+								detailTulisan.status
+							)}"
+						>
+							{statusLabel(detailTulisan.status)}
+						</span>
+						<button
+							type="button"
+							aria-label="Tutup detail kiriman"
+							onclick={() => (detail = null)}
+							class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+						>
+							<X size={17} />
+						</button>
+					</div>
+				</div>
+				<div class="mt-5 flex items-center gap-3 border-b border-slate-100 pb-4">
+					<div
+						class="flex size-10 items-center justify-center rounded-full bg-primary-50 text-xs font-bold text-primary-700"
+						aria-hidden="true"
+					>
+						{initials(displayName)}
+					</div>
+					<div>
+						<p class="text-sm font-semibold text-slate-600">{displayName}</p>
+						<p class="mt-0.5 text-xs text-slate-500">{timeAgo(detailTulisan.updatedAt)}</p>
+					</div>
+				</div>
+				{#if detailTulisan.tags.length > 0}
+					<p class="py-5 text-sm leading-7 text-slate-500">{detailTulisan.tags.join(' · ')}</p>
+				{/if}
+				<div class="mt-1 flex flex-wrap items-center justify-between gap-2">
+					<a
+						href={resolve('/contribute/[id]', { id: detailTulisan.id })}
+						class="text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
+					>
+						Lanjut edit
+					</a>
+					{#if isModerator && detailTulisan.status === 'direview'}
+						<div class="flex items-center gap-1.5">
+							<button
+								type="button"
+								disabled={actingId !== null}
+								onclick={() => moderate(detailTulisan.id, 'revisi')}
+								class="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-50 focus:outline-none disabled:opacity-50"
+							>
+								Minta revisi
+							</button>
+							<button
+								type="button"
+								disabled={actingId !== null}
+								onclick={() => moderate(detailTulisan.id, 'ditolak')}
+								class="rounded-lg border border-red-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none disabled:opacity-50"
+							>
+								Tolak
+							</button>
+							<button
+								type="button"
+								disabled={actingId !== null}
+								onclick={() => moderate(detailTulisan.id, 'diverifikasi')}
+								class="rounded-lg bg-primary-600 px-2.5 py-2 text-[11px] font-semibold text-white transition hover:bg-primary-700 focus:outline-none disabled:opacity-50"
+							>
+								{actingId === detailTulisan.id ? 'Menyimpan...' : 'Setujui'}
+							</button>
+						</div>
+					{/if}
+				</div>
+			{/if}
+		</div>
+	</div>
+{/if}
 
 <button
 	type="button"
