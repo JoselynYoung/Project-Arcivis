@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { PenLine, ArrowLeft, ChevronDown } from '@lucide/svelte';
 	import EditorToolbar from '#lib/components/EditorToolbar.svelte';
+	import ContentBody from '#lib/components/ContentBody.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import AuthNotice from '#lib/components/AuthNotice.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { getPublicSubjects } from '#lib/services/subjects';
 	import {
+		buildDraftBody,
 		createEmptyDraft,
 		finalizeDraft,
 		uploadBodyImage,
@@ -15,6 +17,7 @@
 		createTag,
 		type ContributionType
 	} from '#lib/services/contributions';
+	import type { Json } from '#lib/types/database.types';
 	import { getMyRole, CONTRIBUTOR_ROLES } from '#lib/services/profile';
 	import { supabase } from '#lib/services/supabaseClient';
 
@@ -96,6 +99,17 @@
 			el?.setSelectionRange(caret, caret);
 		});
 	}
+
+	// Live Preview — re-renders bodyText on every keystroke; upload-independent.
+	function toPreviewBody(text: string): Json | null {
+		if (text.trim().length === 0) return null;
+		try {
+			return buildDraftBody(text);
+		} catch {
+			return null;
+		}
+	}
+	let previewBody = $derived(toPreviewBody(bodyText));
 
 	// Draft Ensure Helper
 	async function ensureDraft(): Promise<string | null> {
@@ -458,6 +472,20 @@
 						placeholder="Mulai tulis artikelmu di sini..."
 						class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 font-mono text-[13px] leading-relaxed text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 					></textarea>
+					<div class="flex flex-col gap-1.5" aria-live="polite">
+						<span class="text-sm font-medium text-slate-700">Pratinjau langsung</span>
+						{#if previewBody}
+							<div class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3">
+								<ContentBody body={previewBody} editorSchemaVersion={1} />
+							</div>
+						{:else}
+							<p
+								class="rounded-xl border border-dashed border-slate-200 px-4 py-3 text-sm text-slate-400"
+							>
+								Pratinjau muncul saat kamu mengetik — tanpa perlu mengunggah dulu.
+							</p>
+						{/if}
+					</div>
 					{#if formError}
 						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
 							{formError}
