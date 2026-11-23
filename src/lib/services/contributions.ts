@@ -385,3 +385,34 @@ export async function getMyContributions(): Promise<{
 		error: null
 	};
 }
+
+export interface SubmissionBody {
+	body: unknown;
+	editorSchemaVersion: number;
+}
+
+// Body for the "Lihat kiriman" dialog. No author filter — RLS decides:
+// authors read own rows, moderators read everything under review.
+export async function getSubmissionBody(id: string): Promise<{
+	data: SubmissionBody | null;
+	error: string | null;
+}> {
+	const {
+		data: { user }
+	} = await supabase.auth.getUser();
+	if (!user) return { data: null, error: 'Not signed in' };
+
+	const { data, error } = await supabase
+		.from('content')
+		.select('body, editor_schema_version')
+		.eq('id', id)
+		.maybeSingle();
+
+	if (error) return { data: null, error: error.message };
+	if (!data) return { data: null, error: 'Kiriman tidak ditemukan atau tidak dapat diakses.' };
+	const row = data as unknown as { body: unknown; editor_schema_version: number | null };
+	return {
+		data: { body: row.body, editorSchemaVersion: row.editor_schema_version ?? 1 },
+		error: null
+	};
+}

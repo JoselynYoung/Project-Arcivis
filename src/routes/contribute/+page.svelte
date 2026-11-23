@@ -14,7 +14,12 @@
 	import AuthNotice from '#lib/components/AuthNotice.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import FilterBar from '#lib/components/FilterBar.svelte';
-	import { getMyContributions, type MyContribution } from '#lib/services/contributions';
+	import ContentBody from '#lib/components/ContentBody.svelte';
+	import {
+		getMyContributions,
+		getSubmissionBody,
+		type MyContribution
+	} from '#lib/services/contributions';
 	import { getMyBankQuestions, type BankQuestion } from '#lib/services/bank';
 	import { getMyRole, getProfil, CONTRIBUTOR_ROLES, MODERATOR_ROLES } from '#lib/services/profile';
 	import { decideReview, type ReviewDecision } from '#lib/services/review';
@@ -42,8 +47,33 @@
 	let expandedId = $state<string | null>(null);
 	let actingId = $state<string | null>(null);
 	let actionError = $state<string | null>(null);
+	let detailBody = $state<{ body: unknown; schema: number } | null>(null);
+	let detailBodyLoading = $state(false);
+	let detailBodyError = $state<string | null>(null);
 
 	const isModerator = $derived(role !== null && MODERATOR_ROLES.includes(role));
+
+	// Fetch the submission body when the tulisan dialog opens. RLS decides
+	// visibility; failures surface inline instead of blocking the dialog.
+	$effect(() => {
+		const current = detail;
+		detailBody = null;
+		detailBodyError = null;
+		if (!current || current.kind !== 'tulisan') {
+			detailBodyLoading = false;
+			return;
+		}
+		detailBodyLoading = true;
+		getSubmissionBody(current.id).then(({ data, error }) => {
+			if (detail?.id !== current.id) return;
+			detailBodyLoading = false;
+			if (error || !data) {
+				detailBodyError = error ?? 'Isi tidak dapat dimuat.';
+				return;
+			}
+			detailBody = { body: data.body, schema: data.editorSchemaVersion };
+		});
+	});
 
 	const tabMeta: Record<TabId, { label: string; placeholder: string }> = {
 		soal: { label: 'Bank soal', placeholder: 'Cari soal, topik, atau materi...' },
@@ -771,6 +801,20 @@
 				{#if detailTulisan.tags.length > 0}
 					<p class="py-5 text-sm leading-7 text-slate-500">{detailTulisan.tags.join(' · ')}</p>
 				{/if}
+				<div
+					class="max-h-96 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/60 px-4 py-3"
+					aria-live="polite"
+				>
+					{#if detailBodyLoading}
+						<p class="py-4 text-center text-sm text-slate-400">Memuat isi...</p>
+					{:else if detailBodyError}
+						<p class="py-4 text-center text-sm text-red-500" role="alert">{detailBodyError}</p>
+					{:else if detailBody}
+						<ContentBody body={detailBody.body} editorSchemaVersion={detailBody.schema} />
+					{:else}
+						<p class="py-4 text-center text-sm text-slate-400">Isi kosong.</p>
+					{/if}
+				</div>
 				<div class="mt-1 flex flex-wrap items-center justify-between gap-2">
 					<a
 						href={resolve('/contribute/[id]', { id: detailTulisan.id })}
