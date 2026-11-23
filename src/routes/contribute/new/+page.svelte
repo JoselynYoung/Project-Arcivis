@@ -2,7 +2,6 @@
 	import { PenLine, ArrowLeft, ChevronDown } from '@lucide/svelte';
 	import EditorToolbar from '#lib/components/EditorToolbar.svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import AuthNotice from '#lib/components/AuthNotice.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -16,7 +15,6 @@
 		createTag,
 		type ContributionType
 	} from '#lib/services/contributions';
-	import { submitBankQuestion } from '#lib/services/bank';
 	import { getMyRole, CONTRIBUTOR_ROLES } from '#lib/services/profile';
 	import { supabase } from '#lib/services/supabaseClient';
 
@@ -27,7 +25,6 @@
 	let subjects = $state<{ id: string; name: string }[]>([]);
 	let allTags = $state<{ id: string; name: string }[]>([]);
 
-	let kirimKind = $state<'tulisan' | 'soal'>('tulisan');
 	let step = $state<1 | 2>(1);
 	let type = $state<ContributionType>('article');
 	let title = $state('');
@@ -46,19 +43,7 @@
 	let formError = $state<string | null>(null);
 	let sent = $state(false);
 
-	let topic = $state('');
-	let difficulty = $state('Sedang');
-	let text = $state('');
-	let options = $state(['', '', '', '']);
-	let correctIndex = $state(0);
-	let explanation = $state('');
-	let sendingSoal = $state(false);
-	let formErrorSoal = $state<string | null>(null);
-	let sentSoal = $state(false);
-
 	const AUTOSAVE_KEY = 'kontribusi-draft-backup';
-
-	let presetLoaded = $state(false);
 
 	$effect(() => {
 		supabase.auth.getSession().then(async ({ data }) => {
@@ -95,19 +80,6 @@
 			localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ title, bodyText, description }));
 		} catch {
 			// Storage full or locked; drafts still submit normally.
-		}
-	});
-
-	$effect(() => {
-		if (presetLoaded) return;
-		if (signedIn === null) return;
-		presetLoaded = true;
-		const kind = page.url.searchParams.get('kind');
-		// Web composer is articles-only; materi/learning arrives via Naskah bundles.
-		if (kind === 'soal') {
-			kirimKind = 'soal';
-		} else {
-			kirimKind = 'tulisan';
 		}
 	});
 
@@ -274,38 +246,6 @@
 		step = 1;
 		goto(resolve('/contribute'));
 	}
-
-	// Bank Question Submit Handler
-	async function submitSoal(event: Event) {
-		event.preventDefault();
-		if (sendingSoal) return;
-		sendingSoal = true;
-		formErrorSoal = null;
-
-		const { error } = await submitBankQuestion({
-			subjectId,
-			topic,
-			difficulty,
-			text,
-			options,
-			correctIndex,
-			explanation
-		});
-
-		sendingSoal = false;
-		if (error) {
-			formErrorSoal = error;
-			return;
-		}
-		sentSoal = true;
-		subjectId = null;
-		topic = '';
-		text = '';
-		options = ['', '', '', ''];
-		correctIndex = 0;
-		explanation = '';
-		goto(resolve('/contribute'));
-	}
 </script>
 
 <div class="mx-auto w-full max-w-5xl pb-24">
@@ -339,44 +279,35 @@
 			<h1 class="mt-8 text-3xl font-semibold tracking-tight text-slate-900">
 				Apa yang ingin kamu bagikan?
 			</h1>
-			{#if kirimKind === 'tulisan'}
-				<div
-					aria-label="Tahapan kontribusi"
-					class="mt-7 flex items-center gap-3 text-sm font-medium"
+			<div aria-label="Tahapan kontribusi" class="mt-7 flex items-center gap-3 text-sm font-medium">
+				<span
+					class="inline-flex items-center gap-2 {step === 1 ? 'text-slate-800' : 'text-slate-400'}"
 				>
 					<span
-						class="inline-flex items-center gap-2 {step === 1
-							? 'text-slate-800'
-							: 'text-slate-400'}"
+						class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
+						1
+							? 'bg-primary-600 text-white'
+							: 'bg-slate-100 text-slate-400'}"
 					>
-						<span
-							class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
-							1
-								? 'bg-primary-600 text-white'
-								: 'bg-slate-100 text-slate-400'}"
-						>
-							1
-						</span>
-						Deskripsi
+						1
 					</span>
-					<span class="h-px flex-1 bg-slate-200" aria-hidden="true"></span>
+					Deskripsi
+				</span>
+				<span class="h-px flex-1 bg-slate-200" aria-hidden="true"></span>
+				<span
+					class="inline-flex items-center gap-2 {step === 2 ? 'text-slate-800' : 'text-slate-400'}"
+				>
 					<span
-						class="inline-flex items-center gap-2 {step === 2
-							? 'text-slate-800'
-							: 'text-slate-400'}"
+						class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
+						2
+							? 'bg-primary-600 text-white'
+							: 'bg-slate-100 text-slate-400'}"
 					>
-						<span
-							class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
-							2
-								? 'bg-primary-600 text-white'
-								: 'bg-slate-100 text-slate-400'}"
-						>
-							2
-						</span>
-						Isi
+						2
 					</span>
-				</div>
-			{/if}
+					Isi
+				</span>
+			</div>
 		</div>
 
 		<section aria-label="Tulis" id="kirim" class="mb-5 scroll-mt-4">
@@ -385,120 +316,7 @@
 					Terkirim sebagai draft.
 				</p>
 			{/if}
-			{#if sentSoal}
-				<p class="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">
-					Soal terkirim sebagai draft.
-				</p>
-			{/if}
-			{#if kirimKind === 'soal'}
-				<form
-					onsubmit={submitSoal}
-					class="flex flex-col gap-5 rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8"
-				>
-					{#if formErrorSoal}
-						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
-							{formErrorSoal}
-						</p>
-					{/if}
-					<div class="grid grid-cols-2 gap-4">
-						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-							Mapel
-							<span class="relative block">
-								<select
-									bind:value={subjectId}
-									class="h-11 w-full cursor-pointer appearance-none rounded-xl border border-primary-100 bg-white pr-10 pl-4 text-sm text-slate-800 transition outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
-								>
-									<option value={null}>Umum</option>
-									{#each subjects as subject (subject.id)}
-										<option value={subject.id}>{subject.name}</option>
-									{/each}
-								</select>
-								<ChevronDown
-									size={16}
-									aria-hidden="true"
-									class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-slate-500"
-								/>
-							</span>
-						</label>
-						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-							Tingkat
-							<span class="relative block">
-								<select
-									bind:value={difficulty}
-									class="h-11 w-full cursor-pointer appearance-none rounded-xl border border-primary-100 bg-white pr-10 pl-4 text-sm text-slate-800 transition outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
-								>
-									<option>Mudah</option>
-									<option>Sedang</option>
-									<option>Sulit</option>
-								</select>
-								<ChevronDown
-									size={16}
-									aria-hidden="true"
-									class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-slate-500"
-								/>
-							</span>
-						</label>
-					</div>
-					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-						Topik (opsional)
-						<input
-							type="text"
-							bind:value={topic}
-							maxlength={80}
-							placeholder="mis. Persamaan kuadrat"
-							class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
-						/>
-					</label>
-					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-						Teks soal
-						<textarea
-							required
-							bind:value={text}
-							rows={3}
-							class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
-						></textarea>
-					</label>
-					<fieldset class="flex flex-col gap-2">
-						<legend class="text-sm font-medium text-slate-700">
-							Pilihan jawaban (centang yang benar)
-						</legend>
-						{#each [0, 1, 2, 3] as i (i)}
-							<label class="flex items-center gap-2">
-								<input
-									type="radio"
-									name="correct"
-									checked={correctIndex === i}
-									onchange={() => (correctIndex = i)}
-									aria-label="Tandai pilihan {i + 1} sebagai jawaban benar"
-									class="h-4 w-4 accent-primary-600"
-								/>
-								<input
-									type="text"
-									bind:value={options[i]}
-									placeholder="Pilihan {i + 1}"
-									aria-label="Pilihan jawaban {i + 1}"
-									class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
-								/>
-							</label>
-						{/each}
-					</fieldset>
-					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-						Pembahasan (opsional)
-						<textarea
-							bind:value={explanation}
-							rows={2}
-							class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
-						></textarea>
-					</label>
-					<button
-						type="submit"
-						disabled={sendingSoal}
-						class="h-11 w-full rounded-xl bg-primary-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
-					>
-						{sendingSoal ? 'Mengirim...' : 'Kirim'}
-					</button>
-				</form>
-			{:else if step === 1}
+			{#if step === 1}
 				<div
 					class="flex flex-col gap-5 rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8"
 				>

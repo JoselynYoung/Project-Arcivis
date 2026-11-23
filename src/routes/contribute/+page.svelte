@@ -206,15 +206,11 @@
 		if (detail?.id === id) detail = null;
 	}
 
-	// Composer Navigation — web composer is articles-only (Medium-style);
+	// Composer Navigation — web composer is articles-only; bank soal paused,
 	// materi/learning arrives via Naskah bundles (see NASKAH-BLUEPRINT.md).
-	function openComposer(kind: 'soal' | 'article') {
+	function openComposer() {
 		composerOpen = false;
-		if (kind === 'soal') {
-			goto(resolve('/contribute/new?kind=soal'));
-		} else {
-			goto(resolve('/contribute/new?kind=tulisan&type=article'));
-		}
+		goto(resolve('/contribute/new?kind=tulisan&type=article'));
 	}
 
 	// Filter Change Handler
@@ -859,27 +855,23 @@
 				</button>
 			</div>
 			<div class="space-y-2">
-				<button
-					type="button"
-					onclick={() => openComposer('soal')}
-					class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-primary-200 hover:bg-primary-50/50"
+				<div
+					aria-disabled="true"
+					class="flex w-full cursor-not-allowed items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-3 text-left opacity-70"
 				>
 					<span
-						class="flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600"
+						class="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
 					>
 						<CircleHelp size={18} />
 					</span>
 					<span class="flex-1">
-						<span class="block text-sm font-semibold text-slate-800">Buat soal</span>
-						<span class="block text-xs text-slate-500"
-							>Tambah soal pilihan ganda ke bank komunitas</span
-						>
+						<span class="block text-sm font-semibold text-slate-700">Buat soal</span>
+						<span class="block text-xs text-slate-500">Jeda sementara</span>
 					</span>
-					<span class="text-slate-400 transition group-hover:translate-x-0.5">→</span>
-				</button>
+				</div>
 				<button
 					type="button"
-					onclick={() => openComposer('article')}
+					onclick={() => openComposer()}
 					class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-primary-200 hover:bg-primary-50/50"
 				>
 					<span
