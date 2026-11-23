@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { EditorState } from '@codemirror/state';
 	import {
 		Decoration,
@@ -29,7 +30,9 @@
 	} = $props();
 
 	let host = $state<HTMLDivElement | null>(null);
-	let view = $state<EditorView | null>(null);
+	// Plain instance on purpose: storing the EditorView in $state makes the
+	// setup effect read and write the same state (mount/destroy loop).
+	let view: EditorView | null = null;
 
 	const hideMark = Decoration.replace({});
 	const boldMark = Decoration.mark({ class: 'cm-live-bold' });
@@ -195,7 +198,7 @@
 
 	$effect(() => {
 		if (!host || view) return;
-		const startDoc = value;
+		const startDoc = untrack(() => value);
 		const next = new EditorView({
 			parent: host,
 			state: EditorState.create({
