@@ -12,6 +12,7 @@ import {
 	type ContributionType
 } from './contributions';
 import { submitBankQuestion } from './bank';
+import type { Json } from '#lib/types/database.types';
 
 // Only version mainApp understands (see NASKAH-BLUEPRINT.md §6).
 export const BUNDLE_FORMAT_VERSION = 1;
@@ -136,13 +137,20 @@ export async function importBundle(input: unknown): Promise<{
 	if (draft.error || !draft.data)
 		return { data: null, error: draft.error ?? 'Gagal membuat draft.' };
 
+	let body: Json;
+	try {
+		body = buildDraftBody(manifest.contentMarkdown);
+	} catch {
+		return { data: null, error: 'Isi tulisan tidak boleh kosong.' };
+	}
+
 	const { error: finalizeError } = await finalizeDraft({
 		id: draft.data.id,
 		type: manifest.contentType ?? 'article',
 		title: manifest.title,
 		subjectId: manifest.subjectId ?? null,
 		description: manifest.description ?? '',
-		bodyText: manifest.contentMarkdown,
+		body,
 		coverUrl: null,
 		tagIds: manifest.tagIds ?? []
 	});

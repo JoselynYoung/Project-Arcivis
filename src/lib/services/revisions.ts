@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient';
 import { getAuthorNames } from './authorNames';
-import { buildDraftBody } from './contributions';
+import { isEmptyDoc, normalizeDoc } from './tiptapDoc';
+import type { Json } from '#lib/types/database.types';
 
 export interface Revision {
 	id: string;
@@ -52,7 +53,7 @@ export async function getRevisions(contentId: string): Promise<{
 
 export async function updateOwnContent(
 	id: string,
-	fields: { title: string; description: string; bodyText: string; subjectId?: string | null }
+	fields: { title: string; description: string; body: Json; subjectId?: string | null }
 ): Promise<{ error: string | null }> {
 	const title = fields.title.trim();
 
@@ -64,10 +65,8 @@ export async function updateOwnContent(
 		return { error: 'Judul terlalu panjang (maksimal 200 karakter).' };
 	}
 
-	let body;
-	try {
-		body = buildDraftBody(fields.bodyText);
-	} catch {
+	const body = normalizeDoc(fields.body);
+	if (isEmptyDoc(body)) {
 		return { error: 'Isi tulisan tidak boleh kosong.' };
 	}
 

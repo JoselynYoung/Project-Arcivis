@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { PenLine, ArrowLeft, ChevronDown } from '@lucide/svelte';
 	import EditorToolbar from '#lib/components/EditorToolbar.svelte';
-	import MarkdownLiveEditor, {
-		type LiveEditorApi
-	} from '#lib/components/MarkdownLiveEditor.svelte';
+	import RichTextEditor from '#lib/components/RichTextEditor.svelte';
+	import type { Editor } from '@tiptap/core';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import AuthNotice from '#lib/components/AuthNotice.svelte';
@@ -18,6 +17,8 @@
 		createTag,
 		type ContributionType
 	} from '#lib/services/contributions';
+	import { isEmptyDoc, normalizeDoc } from '#lib/services/tiptapDoc';
+	import type { Json } from '#lib/types/database.types';
 	import { getMyRole, CONTRIBUTOR_ROLES } from '#lib/services/profile';
 	import { supabase } from '#lib/services/supabaseClient';
 
@@ -38,8 +39,8 @@
 	let coverFile = $state<File | null>(null);
 	let coverPreview = $state<string | null>(null);
 	let draftId = $state<string | null>(null);
-	let bodyText = $state('');
-	let liveApi = $state<LiveEditorApi | null>(null);
+	let bodyDoc = $state<Json | null>(null);
+	let editor = $state<Editor | null>(null);
 	let coverInput = $state<HTMLInputElement | null>(null);
 	let imageInput = $state<HTMLInputElement | null>(null);
 	let sending = $state(false);
@@ -66,11 +67,11 @@
 			if (raw) {
 				const saved = JSON.parse(raw) as {
 					title?: string;
-					bodyText?: string;
 					description?: string;
+					body?: unknown;
 				};
 				if (typeof saved.title === 'string') title = saved.title;
-				if (typeof saved.bodyText === 'string') bodyText = saved.bodyText;
+				if (saved.body) bodyDoc = normalizeDoc(saved.body);
 				if (typeof saved.description === 'string') description = saved.description;
 			}
 		} catch {
@@ -80,20 +81,15 @@
 
 	$effect(() => {
 		try {
-			localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ title, bodyText, description }));
+			localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ title, body: bodyDoc, description }));
 		} catch {
 			// Storage full or locked; drafts still submit normally.
 		}
 	});
 
-	// Cursor Snippet Insert — routed into the live editor (inline render).
-	function insertAtCursor(snippet: string, cursorBack = 0) {
-		if (liveApi) {
-			liveApi.insertAtCursor(snippet, cursorBack);
-			return;
-		}
-		const current = bodyText;
-		bodyText = current + snippet;
+	// Body images land straight in the editor (Tiptap node, path-only attrs).
+	function insertBodyImage(path: string) {
+		editor?.chain().focus().insertContent({ type: 'image', attrs: { path } }).run();
 	}
 
 	// Draft Ensure Helper
@@ -151,7 +147,7 @@
 			formError = error ?? 'Gagal mengunggah gambar.';
 			return;
 		}
-		insertAtCursor(`\n\n![gambar](${path})\n\n`);
+		insertBodyImage(path);
 	}
 
 	// Tag Toggle Handler
@@ -212,13 +208,20 @@
 			coverUrl = uploaded.data;
 		}
 
+		const body = normalizeDoc(editor ? editor.getJSON() : bodyDoc);
+		if (isEmptyDoc(body)) {
+			sending = false;
+			formError = 'Isi tulisan tidak boleh kosong.';
+			return;
+		}
+
 		const { error } = await finalizeDraft({
 			id,
 			type,
 			title,
 			subjectId,
 			description,
-			bodyText,
+			body,
 			coverUrl,
 			tagIds
 		});
@@ -236,7 +239,7 @@
 		}
 		title = '';
 		description = '';
-		bodyText = '';
+		bodyDoc = null;
 		tagIds = [];
 		coverFile = null;
 		if (coverPreview) URL.revokeObjectURL(coverPreview);
@@ -441,7 +444,7 @@
 				<div
 					class="flex flex-col gap-4 rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8"
 				>
-					<EditorToolbar onInsert={insertAtCursor} onUpload={() => imageInput?.click()} />
+					<EditorToolbar {editor} onUpload={() => imageInput?.click()} />
 					<input
 						bind:this={imageInput}
 						type="file"
@@ -450,9 +453,9 @@
 						onchange={onBodyImagePicked}
 						aria-label="Pilih gambar isi"
 					/>
-					<MarkdownLiveEditor
-						bind:value={bodyText}
-						bind:api={liveApi}
+					<RichTextEditor
+						bind:content={bodyDoc}
+						bind:editor
 						placeholder="Mulai tulis artikelmu di sini..."
 					/>
 					{#if formError}

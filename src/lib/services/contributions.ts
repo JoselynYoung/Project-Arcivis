@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient';
 import type { Json } from '#lib/types/database.types';
+import { isEmptyDoc, normalizeDoc } from './tiptapDoc';
 
 export type ContributionType = 'article' | 'learning';
 
@@ -72,7 +73,7 @@ function parseInline(text: string): InlineNode[] {
 }
 
 // Mirror of the href rule in migration 0032: unsafe links stay literal text.
-function isSafeHref(href: string): boolean {
+export function isSafeHref(href: string): boolean {
 	if (href.length === 0 || href.length > 2000 || href.includes(' ')) return false;
 	const lower = href.toLowerCase();
 	if (lower.startsWith('javascript:')) return false;
@@ -287,7 +288,7 @@ export interface FinalizeInput {
 	title: string;
 	subjectId: string | null;
 	description: string;
-	bodyText: string;
+	body: Json;
 	coverUrl: string | null;
 	tagIds: string[];
 }
@@ -297,12 +298,8 @@ export async function finalizeDraft(input: FinalizeInput): Promise<{ error: stri
 	if (title.length === 0) return { error: 'Judul tidak boleh kosong.' };
 	if (title.length > 200) return { error: 'Judul terlalu panjang (maksimal 200 karakter).' };
 
-	let body: Json;
-	try {
-		body = buildDraftBody(input.bodyText);
-	} catch {
-		return { error: 'Isi tulisan tidak boleh kosong.' };
-	}
+	const body = normalizeDoc(input.body);
+	if (isEmptyDoc(body)) return { error: 'Isi tulisan tidak boleh kosong.' };
 
 	const { error } = await supabase
 		.from('content')
@@ -311,7 +308,7 @@ export async function finalizeDraft(input: FinalizeInput): Promise<{ error: stri
 			title,
 			subject_id: input.subjectId,
 			description: input.description.trim() || null,
-			body: body as Json,
+			body,
 			cover_image: input.coverUrl
 		})
 		.eq('id', input.id);

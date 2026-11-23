@@ -3,12 +3,13 @@
 	import { resolve } from '$app/paths';
 	import { PenLine, ChevronDown } from '@lucide/svelte';
 	import EditorToolbar from '#lib/components/EditorToolbar.svelte';
-	import MarkdownLiveEditor, {
-		type LiveEditorApi
-	} from '#lib/components/MarkdownLiveEditor.svelte';
+	import RichTextEditor from '#lib/components/RichTextEditor.svelte';
+	import type { Editor } from '@tiptap/core';
 	import { getPublicSubjects } from '#lib/services/subjects';
-	import { updateOwnContent, docToPlainText } from '#lib/services/revisions';
+	import { updateOwnContent } from '#lib/services/revisions';
 	import { uploadBodyImage } from '#lib/services/contributions';
+	import { isEmptyDoc, normalizeDoc } from '#lib/services/tiptapDoc';
+	import type { Json } from '#lib/types/database.types';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -16,8 +17,8 @@
 	const content = $derived(data.content);
 	let title = $state('');
 	let description = $state('');
-	let bodyText = $state('');
-	let liveApi = $state<LiveEditorApi | null>(null);
+	let bodyDoc = $state<Json | null>(null);
+	let editor = $state<Editor | null>(null);
 	let bodyImageInput = $state<HTMLInputElement | null>(null);
 	let loaded = $state(false);
 	let subjects = $state<{ id: string; name: string }[]>([]);
@@ -32,19 +33,15 @@
 		title = content.title;
 		description = content.description;
 		subjectId = content.subjectId;
-		bodyText = docToPlainText(content.body);
+		bodyDoc = normalizeDoc(content.body);
 		getPublicSubjects().then(({ data: list, error: subjectsError }) => {
 			if (subjectsError) console.error('Failed to load subjects:', subjectsError);
 			else subjects = list;
 		});
 	});
-	// Cursor Snippet Insert — routed into the live editor (inline render).
-	function insertAtCursor(snippet: string, cursorBack = 0) {
-		if (liveApi) {
-			liveApi.insertAtCursor(snippet, cursorBack);
-			return;
-		}
-		bodyText = bodyText + snippet;
+	// Body images land straight in the editor (Tiptap node, path-only attrs).
+	function insertBodyImage(path: string) {
+		editor?.chain().focus().insertContent({ type: 'image', attrs: { path } }).run();
 	}
 
 	// Body Image Upload Handler
@@ -58,7 +55,7 @@
 			error = uploadError ?? 'Gagal mengunggah gambar.';
 			return;
 		}
-		insertAtCursor(`\n\n![gambar](${path})\n\n`);
+		insertBodyImage(path);
 	}
 
 	async function submit(event: Event) {
@@ -67,10 +64,17 @@
 		saving = true;
 		error = null;
 
+		const body = normalizeDoc(editor ? editor.getJSON() : bodyDoc);
+		if (isEmptyDoc(body)) {
+			saving = false;
+			error = 'Isi tulisan tidak boleh kosong.';
+			return;
+		}
+
 		const result = await updateOwnContent(content.id, {
 			title,
 			description,
-			bodyText,
+			body,
 			subjectId
 		});
 
@@ -154,7 +158,7 @@
 				</label>
 				<div class="flex flex-col gap-1.5">
 					<span id="edit-body-label" class="text-sm font-medium text-slate-700">Isi tulisan</span>
-					<EditorToolbar onInsert={insertAtCursor} onUpload={() => bodyImageInput?.click()} />
+					<EditorToolbar {editor} onUpload={() => bodyImageInput?.click()} />
 					<input
 						bind:this={bodyImageInput}
 						type="file"
@@ -163,7 +167,7 @@
 						onchange={onBodyImagePicked}
 						aria-label="Pilih gambar isi"
 					/>
-					<MarkdownLiveEditor bind:value={bodyText} bind:api={liveApi} />
+					<RichTextEditor bind:content={bodyDoc} bind:editor />
 				</div>
 				<button
 					type="submit"
