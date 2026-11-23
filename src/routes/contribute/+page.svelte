@@ -903,8 +903,9 @@
 						<Layers size={18} />
 					</span>
 					<span class="flex-1">
-						<span class="block text-sm font-semibold text-slate-800">Buat materi</span>
-						<span class="block text-xs text-slate-500">Bagikan rangkuman atau materi belajar</span>
+						<span class="block text-sm font-semibold text-slate-700">Buat materi</span>
+						<span class="block text-xs text-slate-500">Segera via Naskah (aplikasi pendamping)</span
+						>
 					</span>
 				</div>
 			</div>
