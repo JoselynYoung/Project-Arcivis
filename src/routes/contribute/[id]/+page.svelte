@@ -7,15 +7,20 @@
 		Heading1,
 		Heading2,
 		Heading3,
+		Heading4,
+		Heading5,
+		Heading6,
 		Bold,
 		Italic,
 		Quote,
 		List,
 		ListOrdered,
-		ImagePlus
+		Sigma,
+		Upload
 	} from '@lucide/svelte';
 	import { getPublicSubjects } from '#lib/services/subjects';
 	import { updateOwnContent, docToPlainText } from '#lib/services/revisions';
+	import { uploadBodyImage } from '#lib/services/contributions';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -25,6 +30,7 @@
 	let description = $state('');
 	let bodyText = $state('');
 	let bodyEl = $state<HTMLTextAreaElement | null>(null);
+	let bodyImageInput = $state<HTMLInputElement | null>(null);
 	let loaded = $state(false);
 	let subjects = $state<{ id: string; name: string }[]>([]);
 	let subjectId = $state<string | null>(null);
@@ -56,6 +62,20 @@
 			el?.focus();
 			el?.setSelectionRange(caret, caret);
 		});
+	}
+
+	// Body Image Upload Handler
+	async function onBodyImagePicked(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0] ?? null;
+		input.value = '';
+		if (!file || !content) return;
+		const { data: path, error: uploadError } = await uploadBodyImage(file, content.id);
+		if (uploadError || !path) {
+			error = uploadError ?? 'Gagal mengunggah gambar.';
+			return;
+		}
+		insertAtCursor(`\n\n![gambar](${path})\n\n`);
 	}
 
 	async function submit(event: Event) {
@@ -182,7 +202,33 @@
 								aria-label="Judul 3"
 								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
 							>
-								<Heading3 size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n#### ', 0)}
+								title="Judul 4"
+								aria-label="Judul 4"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Heading4 size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n##### ', 0)}
+								title="Judul 5"
+								aria-label="Judul 5"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Heading5 size={16} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n###### ', 0)}
+								title="Judul 6"
+								aria-label="Judul 6"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Heading6 size={16} aria-hidden="true" />
 							</button>
 						</div>
 						<div
@@ -243,21 +289,44 @@
 							</button>
 						</div>
 						<div
+							class="mr-1 flex items-center gap-1 rounded-lg bg-slate-50 p-1"
+							role="group"
+							aria-label="Rumus"
+						>
+							<button
+								type="button"
+								onclick={() => insertAtCursor('\n\n$$$$', 2)}
+								title="Rumus matematika"
+								aria-label="Rumus matematika"
+								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
+							>
+								<Sigma size={16} aria-hidden="true" />
+							</button>
+						</div>
+						<div
 							class="flex items-center gap-1 rounded-lg bg-slate-50 p-1"
 							role="group"
 							aria-label="Media"
 						>
 							<button
 								type="button"
-								onclick={() => insertAtCursor('\n\n![gambar]()', 1)}
-								title="Sisipkan gambar (tautan)"
+								onclick={() => bodyImageInput?.click()}
+								title="Sisipkan gambar"
 								aria-label="Sisipkan gambar"
 								class="rounded-md p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-800 hover:shadow-sm"
 							>
-								<ImagePlus size={16} aria-hidden="true" />
+								<Upload size={16} aria-hidden="true" />
 							</button>
 						</div>
 					</div>
+					<input
+						bind:this={bodyImageInput}
+						type="file"
+						accept="image/*"
+						class="hidden"
+						onchange={onBodyImagePicked}
+						aria-label="Pilih gambar isi"
+					/>
 					<textarea
 						bind:this={bodyEl}
 						aria-labelledby="edit-body-label"
