@@ -2,6 +2,7 @@
 	import {
 		PenLine,
 		ArrowLeft,
+		ChevronDown,
 		Heading1,
 		Heading2,
 		Heading3,
@@ -435,7 +436,7 @@
 			{#if kirimKind === 'soal'}
 				<form
 					onsubmit={submitSoal}
-					class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+					class="flex flex-col gap-5 rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8"
 				>
 					{#if formErrorSoal}
 						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
@@ -445,26 +446,40 @@
 					<div class="grid grid-cols-2 gap-4">
 						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
 							Mapel
-							<select
-								bind:value={subjectId}
-								class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus:outline-none"
-							>
-								<option value={null}>Umum</option>
-								{#each subjects as subject (subject.id)}
-									<option value={subject.id}>{subject.name}</option>
-								{/each}
-							</select>
+							<span class="relative block">
+								<select
+									bind:value={subjectId}
+									class="h-11 w-full cursor-pointer appearance-none rounded-xl border border-primary-100 bg-white pr-10 pl-4 text-sm text-slate-800 transition outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+								>
+									<option value={null}>Umum</option>
+									{#each subjects as subject (subject.id)}
+										<option value={subject.id}>{subject.name}</option>
+									{/each}
+								</select>
+								<ChevronDown
+									size={16}
+									aria-hidden="true"
+									class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-slate-500"
+								/>
+							</span>
 						</label>
 						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
 							Tingkat
-							<select
-								bind:value={difficulty}
-								class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus:outline-none"
-							>
-								<option>Mudah</option>
-								<option>Sedang</option>
-								<option>Sulit</option>
-							</select>
+							<span class="relative block">
+								<select
+									bind:value={difficulty}
+									class="h-11 w-full cursor-pointer appearance-none rounded-xl border border-primary-100 bg-white pr-10 pl-4 text-sm text-slate-800 transition outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+								>
+									<option>Mudah</option>
+									<option>Sedang</option>
+									<option>Sulit</option>
+								</select>
+								<ChevronDown
+									size={16}
+									aria-hidden="true"
+									class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-slate-500"
+								/>
+							</span>
 						</label>
 					</div>
 					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
@@ -474,7 +489,7 @@
 							bind:value={topic}
 							maxlength={80}
 							placeholder="mis. Persamaan kuadrat"
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+							class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 						/>
 					</label>
 					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
@@ -483,7 +498,7 @@
 							required
 							bind:value={text}
 							rows={3}
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none"
+							class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 						></textarea>
 					</label>
 					<fieldset class="flex flex-col gap-2">
@@ -505,7 +520,7 @@
 									bind:value={options[i]}
 									placeholder="Pilihan {i + 1}"
 									aria-label="Pilihan jawaban {i + 1}"
-									class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+									class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 								/>
 							</label>
 						{/each}
@@ -515,30 +530,31 @@
 						<textarea
 							bind:value={explanation}
 							rows={2}
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none"
+							class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 						></textarea>
 					</label>
 					<button
 						type="submit"
 						disabled={sendingSoal}
-						class="w-full rounded-xl bg-primary-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
+						class="h-11 w-full rounded-xl bg-primary-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
 					>
 						{sendingSoal ? 'Mengirim...' : 'Kirim'}
 					</button>
 				</form>
 			{:else if step === 1}
 				<div
-					class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+					class="flex flex-col gap-5 rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8"
 				>
 					<button
 						type="button"
 						onclick={() => coverInput?.click()}
-						class="flex min-h-32 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 hover:border-slate-300"
+						class="group flex min-h-32 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border-2 border-dashed border-primary-100 bg-slate-50 px-4 py-6 text-center transition hover:border-primary-200 hover:bg-primary-50/40"
 					>
 						{#if coverPreview}
 							<img src={coverPreview} alt="Pratinjau sampul" class="max-h-48 w-full object-cover" />
 						{:else}
-							<span class="p-6 text-center text-xs text-slate-400"
+							<span
+								class="text-xs font-medium text-slate-400 transition group-hover:text-primary-600"
 								>+ Sampul (opsional, maks 2MB)</span
 							>
 						{/if}
@@ -581,68 +597,81 @@
 							maxlength={200}
 							bind:value={title}
 							placeholder="Judul tulisanmu"
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+							class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 						/>
 					</label>
-					<div class="grid grid-cols-2 gap-4">
-						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-							Mapel
+					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+						Mapel
+						<span class="relative block">
 							<select
 								bind:value={subjectId}
-								class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus:outline-none"
+								class="h-11 w-full cursor-pointer appearance-none rounded-xl border border-primary-100 bg-white pr-10 pl-4 text-sm text-slate-800 transition outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 							>
 								<option value={null}>Umum</option>
 								{#each subjects as subject (subject.id)}
 									<option value={subject.id}>{subject.name}</option>
 								{/each}
 							</select>
-						</label>
-						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-							Ringkasan
-							<input
-								type="text"
-								bind:value={description}
-								maxlength={300}
-								placeholder="Satu kalimat (opsional)"
-								class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+							<ChevronDown
+								size={16}
+								aria-hidden="true"
+								class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-slate-500"
 							/>
-						</label>
-					</div>
-					<div>
-						<p class="mb-1.5 text-sm font-medium text-slate-700">Tag</p>
-						<div class="flex flex-wrap gap-2">
+						</span>
+					</label>
+					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+						Deskripsi singkat
+						<textarea
+							bind:value={description}
+							maxlength={300}
+							rows={3}
+							placeholder="Ceritakan singkat apa yang akan dibagikan..."
+							class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+						></textarea>
+					</label>
+					<fieldset class="flex flex-col gap-3">
+						<legend
+							class="flex w-full items-center justify-between text-sm font-medium text-slate-700"
+						>
+							<span>Tag</span>
+							{#if tagIds.length > 0}
+								<span class="text-xs font-normal text-slate-400">{tagIds.length} dipilih</span>
+							{/if}
+						</legend>
+						<div class="flex flex-wrap items-center gap-1.5">
 							{#each allTags as tag (tag.id)}
 								<button
 									type="button"
 									onclick={() => toggleTag(tag.id)}
 									aria-pressed={tagIds.includes(tag.id)}
-									class="rounded-full border px-3 py-1 text-xs font-semibold {tagIds.includes(
+									class="rounded-full px-3 py-1 text-xs transition focus:outline-none {tagIds.includes(
 										tag.id
 									)
-										? 'border-primary-600 text-primary-700'
-										: 'border-slate-200 text-slate-500 hover:border-slate-300'}"
+										? 'bg-primary-600 font-medium text-white'
+										: 'bg-slate-100 text-slate-500 hover:bg-slate-200'}"
 								>
-									{tag.name}
+									#{tag.name}
 								</button>
 							{/each}
 						</div>
-						<div class="mt-2 flex gap-2">
+						<div class="flex gap-2">
 							<input
 								type="text"
 								bind:value={newTag}
 								maxlength={40}
 								placeholder="Tag baru…"
-								class="focus:border-primary-500 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+								aria-label="Tag baru"
+								class="h-11 min-w-0 flex-1 rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 							/>
 							<button
 								type="button"
 								onclick={addTag}
-								class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+								class="h-11 shrink-0 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
 							>
 								Tambah
 							</button>
 						</div>
-					</div>
+					</fieldset>
 					{#if formError}
 						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
 							{formError}
@@ -651,14 +680,14 @@
 					<button
 						type="button"
 						onclick={goStep2}
-						class="w-full rounded-xl bg-primary-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-700"
+						class="h-11 w-full rounded-xl bg-primary-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700"
 					>
 						Lanjut
 					</button>
 				</div>
 			{:else}
 				<div
-					class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+					class="flex flex-col gap-4 rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8"
 				>
 					<div class="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Format tulisan">
 						<div
@@ -791,7 +820,7 @@
 						placeholder={type === 'learning'
 							? 'Mulai tulis materi belajarmu di sini...'
 							: 'Mulai tulis artikelmu di sini...'}
-						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 font-mono text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none"
+						class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 font-mono text-[13px] leading-relaxed text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 					></textarea>
 					{#if formError}
 						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
