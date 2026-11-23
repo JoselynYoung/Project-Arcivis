@@ -12,6 +12,7 @@
 	} from '@codemirror/view';
 	import { minimalSetup } from 'codemirror';
 	import { markdown } from '@codemirror/lang-markdown';
+	import { Strikethrough } from '@lezer/markdown';
 	import { syntaxTree } from '@codemirror/language';
 
 	export interface LiveEditorApi {
@@ -39,6 +40,8 @@
 	const italicMark = Decoration.mark({ class: 'cm-live-italic' });
 	const underlineMark = Decoration.mark({ class: 'cm-live-underline' });
 	const strikeMark = Decoration.mark({ class: 'cm-live-strike' });
+	const linkMark = Decoration.mark({ class: 'cm-live-link' });
+	const quoteMark = Decoration.mark({ class: 'cm-live-quote' });
 	const codeMark = Decoration.mark({ class: 'cm-live-code' });
 
 	class BulletWidget extends WidgetType {
@@ -159,6 +162,35 @@
 					}
 					return false;
 				}
+				if (name === 'Link') {
+					const kids: { name: string; from: number; to: number }[] = [];
+					let child = node.node.firstChild;
+					while (child) {
+						kids.push({ name: child.type.name, from: child.from, to: child.to });
+						child = child.nextSibling;
+					}
+					for (const kid of kids) {
+						if (kid.name === 'LinkMark' || kid.name === 'URL') {
+							widgets.push({ from: kid.from, to: kid.to, value: hideMark });
+						}
+					}
+					const text = kids.find((kid) => kid.name !== 'LinkMark' && kid.name !== 'URL');
+					if (text && text.to > text.from) {
+						widgets.push({ from: text.from, to: text.to, value: linkMark });
+					}
+					return false;
+				}
+				if (name === 'Blockquote') {
+					let child = node.node.firstChild;
+					while (child) {
+						if (child.type.name === 'QuoteMark') {
+							widgets.push({ from: child.from, to: child.to, value: hideMark });
+						}
+						child = child.nextSibling;
+					}
+					widgets.push({ from: node.from, to: node.to, value: quoteMark });
+					return false;
+				}
 				return undefined;
 			}
 		});
@@ -188,6 +220,8 @@
 			padding: '0 4px'
 		},
 		'.cm-live-bullet': { color: '#0284c7' },
+		'.cm-live-link': { color: '#0284c7', textDecoration: 'underline' },
+		'.cm-live-quote': { color: '#475569', borderLeft: '3px solid #cbd5e1', paddingLeft: '10px' },
 		'.cm-live-h1': { fontWeight: '800', fontSize: '1.6em', lineHeight: '1.3' },
 		'.cm-live-h2': { fontWeight: '800', fontSize: '1.4em', lineHeight: '1.3' },
 		'.cm-live-h3': { fontWeight: '700', fontSize: '1.2em', lineHeight: '1.4' },
@@ -206,7 +240,7 @@
 				extensions: [
 					minimalSetup,
 					keymap.of([]),
-					markdown(),
+					markdown({ extensions: Strikethrough }),
 					liveMarks,
 					liveTheme,
 					EditorView.lineWrapping,
