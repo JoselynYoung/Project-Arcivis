@@ -24,9 +24,25 @@ interface TextLeaf {
 	marks?: { type: string; attrs?: Record<string, string> }[];
 }
 
-function parseInline(text: string): TextLeaf[] {
-	const leaves: TextLeaf[] = [];
-	const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
+type InlineNode = TextLeaf | { type: 'math'; attrs: { latex: string } };
+
+const INLINE_PATTERN =
+	/`[^`\n]+`|__[^_\n]+__|~~[^~\n]+~~|\[[^\]\n]+\]\([^)\s\n]+\)|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\$\$[^$\n]+\$\$|\$[^$\n]+\$/g;
+
+function pushText(leaves: InlineNode[], text: string): void {
+	const cleaned = text.replace(/\\\*/g, '*');
+	if (cleaned.length === 0) return;
+	const last = leaves[leaves.length - 1];
+	if (last && last.type === 'text' && !last.marks) {
+		last.text += cleaned;
+	} else {
+		leaves.push({ type: 'text', text: cleaned });
+	}
+}
+
+function parseInline(text: string): InlineNode[] {
+	const leaves: InlineNode[] = [];
+	const pattern = new RegExp(INLINE_PATTERN.source, 'g');
 	let last = 0;
 	let match: RegExpExecArray | null;
 	while ((match = pattern.exec(text)) !== null) {
@@ -63,6 +79,14 @@ function parseInline(text: string): TextLeaf[] {
 	}
 	if (last < text.length) pushText(leaves, text.slice(last));
 	return leaves.filter((leaf) => leaf.type !== 'text' || leaf.text.length > 0);
+}
+
+// Mirror of the href rule in migration 0032: unsafe links stay literal text.
+function isSafeHref(href: string): boolean {
+	if (href.length === 0 || href.length > 2000 || href.includes(' ')) return false;
+	const lower = href.toLowerCase();
+	if (lower.startsWith('javascript:')) return false;
+	return lower.startsWith('http://') || lower.startsWith('https://') || href.startsWith('/');
 }
 
 interface BlockNode {
