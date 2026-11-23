@@ -8,7 +8,7 @@ All notable changes to Arcivis are documented in this file. Format follows [Keep
 
     ### Added
 
-    - Composer toolbar (`EditorToolbar` + `MathPalette`, shared by `/contribute/new` and `/contribute/[id]`): H1-H6, bold/italic/underline/strike/code, quote, bullet/numbered lists (incl. `*`, `•`, `a.` markers), links, single-button image upload, inline (`Σ`) and block (`$$`) math, and a symbol/equation picker. Requires migrations `0031_heading_levels_1_to_6.sql` and `0032_editor_marks_strike_code_link.sql` on the live database.
+    - Konektivitas Naskah tahap 1 (tanpa consumer): komposer web kini articles-only ala Medium — opsi "Buat materi" dinonaktifkan dengan catatan "Segera via Naskah"; `type=learning` tidak lagi diterima dari URL. Sisi mainApp: layanan `importBundle`/`validateBundleManifest` (bundle v1: `formatVersion`, judul, markdown isi, soal terstruktur) siap menelan bundle Naskah kapan pun ia ada — validasi murni sudah dites, impor DB memakai `finalizeDraft` + `submitBankQuestion` yang sudah ada.
 
 ### Changed
 
