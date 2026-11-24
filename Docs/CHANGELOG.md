@@ -12,6 +12,7 @@ All notable changes to Arcivis are documented in this file. Format follows [Keep
     - Catatan review per bagian (`review_notes`, migrasi `0035`): moderator boleh menyertakan pesan opsional + kutipan bagian saat revisi/tolak; riwayat tampil di dialog kiriman untuk penulis dan moderator.
     - Dialog kiriman: isi lengkap tampil + scroll penuh dialog; `normalizeDoc` angkat anak blockquote non-paragraf jadi sibling (heading/list utuh, "Invalid child inside blockquote" hilang).
     - Ajukan ulang + hapus kiriman: penulis bisa `Ajukan lagi` dari status revisi dan `Hapus` permanen (draft/revisi/ditolak, konfirmasi dulu) di dialog antrean dan profil; `submitForReview` terima draft + revisi, `deleteOwnContent` ikut RLS.
+    - Fase 1 bank soal Pahamify-mini (migrasi `0036`): stimulus rich-Tiptap + KaTeX, 5 opsi A–E dengan kunci geser-aman, pembahasan + alasan per pengecoh; matematika kembali hanya di jalur soal (`$…$` inline + tombol Σ, render KaTeX di baca); halaman `/contribute/soal` dibuka lagi; `sync-live.sql` mencakup `0035` + `0036`.
 
 ### Changed
 

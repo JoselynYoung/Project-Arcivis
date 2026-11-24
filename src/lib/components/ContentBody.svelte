@@ -1,4 +1,5 @@
 <script lang="ts">
+	import katex from 'katex';
 	import ContentBody from './ContentBody.svelte';
 
 	export interface ContentBodyDocument {
@@ -85,6 +86,14 @@
 	function isV1Document(value: unknown): value is ContentBodyDocument {
 		return editorSchemaVersion === 1 && asNode(value)?.type === 'doc';
 	}
+
+	function mathHtml(latex: string): string {
+		try {
+			return katex.renderToString(latex, { throwOnError: false });
+		} catch {
+			return `<code>${latex.replace(/</g, '&lt;')}</code>`;
+		}
+	}
 </script>
 
 {#if node}
@@ -128,7 +137,8 @@
 	{:else if node.type === 'text' && typeof node.text === 'string'}
 		<span class={markClasses(node)}>{node.text}</span>
 	{:else if node.type === 'math' && typeof node.attrs?.latex === 'string'}
-		<span class="font-mono" role="math" aria-label="Rumus matematika">{node.attrs.latex}</span>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+		{@html mathHtml(node.attrs.latex)}
 	{:else if node.type === 'image' && typeof node.attrs?.path === 'string'}
 		<figure class="my-4">
 			<img

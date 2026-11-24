@@ -5,15 +5,17 @@
 -- CREATE OR REPLACE / DROP IF EXISTS, so it converges no matter which
 -- migration the live project stopped at. It does NOT touch table data.
 --
--- WHAT IT SYNCs (final versions, matching supabase/migrations):
---   0034  validate_editor_marks   (strike/code/link, no ambiguous `value`)
---   0033  validate_editor_node    (text {type,text}+marks, H1-H6, lists, image/math)
---   0006  validate_content_body   (limits wrapper, unchanged since)
---   0015  enforce_content_body_contract trigger (definer) + trigger itself
---   0030  content/question_bank status check constraints (draft…ditolak)
+	-- WHAT IT SYNCs (final versions, matching supabase/migrations):
+	--   0034  validate_editor_marks   (strike/code/link, no ambiguous `value`)
+	--   0033  validate_editor_node    (text {type,text}+marks, H1-H6, lists, image/math)
+	--   0006  validate_content_body   (limits wrapper, unchanged since)
+	--   0015  enforce_content_body_contract trigger (definer) + trigger itself
+	--   0030  content/question_bank status check constraints (draft…ditolak)
+	--   0035  review_notes table + policies (immutable decision notes)
+	--   0036  question_bank.stimulus_json + option_explanations (nullable)
 --
--- AFTER RUNNING: verify the three SELECTs at the bottom return the
--- function names and both constraints, then retry the failed action.
+	-- AFTER RUNNING: verify the SELECTs at the bottom return the
+	-- functions, constraints, table, and columns, then retry the failed action.
 
 -- ---------------------------------------------------------------- 1. marks
 create or replace function public.validate_editor_marks(marks jsonb)
@@ -362,18 +364,74 @@ alter table public.content
   add constraint content_status_check
   check (status in ('draft', 'direview', 'diverifikasi', 'revisi', 'ditolak'));
 
-alter table public.question_bank
-  add constraint question_bank_status_check
-  check (status in ('draft', 'direview', 'diverifikasi', 'revisi', 'ditolak'));
+	alter table public.question_bank
+	  add constraint question_bank_status_check
+	  check (status in ('draft', 'direview', 'diverifikasi', 'revisi', 'ditolak'));
 
--- ---------------------------------------------------------- 6. verify
-select p.proname as function_name
-from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public'
-  and p.proname in ('validate_editor_marks', 'validate_editor_node', 'validate_content_body', 'enforce_content_body_contract');
+	-- ------------------------------------------------- 6. review notes (0035)
+	create table if not exists public.review_notes (
+		id uuid primary key default gen_random_uuid(),
+		content_id uuid not null references public.content(id) on delete cascade,
+		reviewer_id uuid references public.profiles(id) on delete set null,
+		decision text not null check (decision in ('diverifikasi', 'revisi', 'ditolak', 'draft')),
+		message text not null default '',
+		quote text not null default '',
+		created_at timestamptz not null default now(),
+		constraint review_notes_nonempty check (message <> '' or quote <> '')
+	);
 
-select conname as constraint_name
-from pg_constraint
-where conrelid in ('public.content'::regclass, 'public.question_bank'::regclass)
-  and contype = 'c'
-  and pg_get_constraintdef(oid) like '%status%';
+	create index if not exists idx_review_notes_content_id on public.review_notes(content_id);
+
+	alter table public.review_notes enable row level security;
+
+	drop policy if exists "review_notes_select_visible" on public.review_notes;
+	create policy "review_notes_select_visible"
+		on public.review_notes
+		for select
+		using (
+			exists (
+				select 1 from public.content c
+				where c.id = review_notes.content_id
+					and (c.status = 'diverifikasi' or c.author_id = auth.uid())
+			)
+			or exists (
+				select 1 from public.profiles
+				where id = auth.uid() and role in ('moderator', 'admin')
+			)
+		);
+
+	drop policy if exists "review_notes_insert_moderator" on public.review_notes;
+	create policy "review_notes_insert_moderator"
+		on public.review_notes
+		for insert
+		with check (
+			exists (
+				select 1 from public.profiles
+				where id = auth.uid() and role in ('moderator', 'admin')
+			)
+			and reviewer_id = auth.uid()
+		);
+
+	-- --------------------------------------- 7. bank columns (0036, nullable)
+	alter table public.question_bank
+		add column if not exists stimulus_json jsonb null,
+		add column if not exists option_explanations jsonb null;
+
+	-- ---------------------------------------------------------- 8. verify
+	select p.proname as function_name
+	from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+	where n.nspname = 'public'
+		and p.proname in ('validate_editor_marks', 'validate_editor_node', 'validate_content_body', 'enforce_content_body_contract');
+
+	select conname as constraint_name
+	from pg_constraint
+	where conrelid in ('public.content'::regclass, 'public.question_bank'::regclass)
+		and contype = 'c'
+		and pg_get_constraintdef(oid) like '%status%';
+
+	select table_name from information_schema.tables
+	where table_schema = 'public' and table_name = 'review_notes';
+
+	select column_name from information_schema.columns
+	where table_schema = 'public' and table_name = 'question_bank'
+		and column_name in ('stimulus_json', 'option_explanations');

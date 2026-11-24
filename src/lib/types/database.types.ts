@@ -328,7 +328,9 @@ export type Database = {
 					explanation: string | null;
 					id: string;
 					options: Json;
+					option_explanations: Json | null;
 					status: string;
+					stimulus_json: Json | null;
 					subject_id: string | null;
 					text: string;
 					topic: string | null;
@@ -341,7 +343,9 @@ export type Database = {
 					explanation?: string | null;
 					id?: string;
 					options: Json;
+					option_explanations?: Json | null;
 					status?: string;
+					stimulus_json?: Json | null;
 					subject_id?: string | null;
 					text: string;
 					topic?: string | null;
@@ -355,6 +359,7 @@ export type Database = {
 					id?: string;
 					options?: Json;
 					status?: string;
+					stimulus_json?: Json | null;
 					subject_id?: string | null;
 					text?: string;
 					topic?: string | null;

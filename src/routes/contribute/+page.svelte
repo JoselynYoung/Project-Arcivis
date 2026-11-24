@@ -15,6 +15,7 @@
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import FilterBar from '#lib/components/FilterBar.svelte';
 	import ContentBody from '#lib/components/ContentBody.svelte';
+	import InlineMath from '#lib/components/InlineMath.svelte';
 	import {
 		getMyContributions,
 		getSubmissionBody,
@@ -770,7 +771,7 @@
 							{detailSoal.subject} <span aria-hidden="true">·</span> Bank soal
 						</p>
 						<h2 id="submission-detail-title" class="mt-2 text-xl font-bold text-slate-800">
-							{detailSoal.text}
+							<InlineMath text={detailSoal.text} />
 						</h2>
 					</div>
 					<div class="flex shrink-0 items-center gap-2">
@@ -803,6 +804,27 @@
 						<p class="mt-0.5 text-xs text-slate-500">{timeAgo(detailSoal.createdAt)}</p>
 					</div>
 				</div>
+				{#if detailSoal.stimulus && typeof detailSoal.stimulus === 'object'}
+					<div class="mt-4 rounded-xl border border-slate-100 bg-slate-50/60 px-4 py-3">
+						<ContentBody body={detailSoal.stimulus} editorSchemaVersion={1} />
+					</div>
+				{/if}
+				<ol class="mt-4 flex list-none flex-col gap-2">
+					{#each detailSoal.options as option, i (i)}
+						<li class="rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700">
+							<span
+								class="mr-2 inline-flex size-5 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-500"
+								>{String.fromCharCode(65 + i)}</span
+							>
+							<InlineMath text={option} />
+							{#if detailSoal.optionExplanations[i]}
+								<p class="mt-1 pl-7 text-xs leading-5 text-slate-500">
+									<InlineMath text={detailSoal.optionExplanations[i]} />
+								</p>
+							{/if}
+						</li>
+					{/each}
+				</ol>
 				<div class="flex flex-wrap gap-2 py-5">
 					{#if detailSoal.topic}
 						<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500"
@@ -1035,20 +1057,26 @@
 				</button>
 			</div>
 			<div class="space-y-2">
-				<div
-					aria-disabled="true"
-					class="flex w-full cursor-not-allowed items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-3 text-left opacity-70"
+				<button
+					type="button"
+					onclick={() => {
+						composerOpen = false;
+						goto(resolve('/contribute/soal'));
+					}}
+					class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-primary-200 hover:bg-primary-50/50"
 				>
 					<span
-						class="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
+						class="flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600"
 					>
 						<CircleHelp size={18} />
 					</span>
 					<span class="flex-1">
-						<span class="block text-sm font-semibold text-slate-700">Buat soal</span>
-						<span class="block text-xs text-slate-500">Jeda sementara</span>
+						<span class="block text-sm font-semibold text-slate-800">Buat soal</span>
+						<span class="block text-xs text-slate-500">Stimulus, 5 opsi, kunci, dan pembahasan</span
+						>
 					</span>
-				</div>
+					<span class="text-slate-400 transition group-hover:translate-x-0.5">→</span>
+				</button>
 				<button
 					type="button"
 					onclick={() => openComposer()}

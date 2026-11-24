@@ -1,9 +1,17 @@
 <script lang="ts">
 	import type { Editor } from '@tiptap/core';
-	import { Quote, List, ListOrdered, Link2, Upload } from '@lucide/svelte';
+	import { Quote, List, ListOrdered, Link2, Upload, Sigma } from '@lucide/svelte';
 	import { isSafeHref } from '#lib/services/contributions';
 
-	let { editor, onUpload }: { editor: Editor | null; onUpload: () => void } = $props();
+	let {
+		editor,
+		onUpload,
+		showMath = false
+	}: {
+		editor: Editor | null;
+		onUpload?: () => void;
+		showMath?: boolean;
+	} = $props();
 
 	const btn =
 		'rounded-lg p-1.5 text-slate-500 transition hover:bg-white hover:text-slate-800 hover:shadow-sm focus:outline-none disabled:opacity-40';
@@ -31,6 +39,19 @@
 			return;
 		}
 		editor.chain().focus().extendMarkRange('link').setLink({ href: clean }).run();
+	}
+
+	function insertMath() {
+		if (!editor) return;
+		const latex = window.prompt('Rumus LaTeX (mis. \\frac{a}{b})');
+		if (latex === null) return;
+		const clean = latex.trim();
+		if (!clean) return;
+		editor
+			.chain()
+			.focus()
+			.insertContent({ type: 'math', attrs: { latex: clean } })
+			.run();
 	}
 </script>
 
@@ -147,15 +168,29 @@
 		>
 			<Link2 size={16} aria-hidden="true" />
 		</button>
-		<button
-			type="button"
-			onclick={onUpload}
-			disabled={!editor}
-			title="Sisipkan gambar"
-			aria-label="Sisipkan gambar"
-			class={btn}
-		>
-			<Upload size={16} aria-hidden="true" />
-		</button>
+		{#if onUpload}
+			<button
+				type="button"
+				onclick={onUpload}
+				disabled={!editor}
+				title="Sisipkan gambar"
+				aria-label="Sisipkan gambar"
+				class={btn}
+			>
+				<Upload size={16} aria-hidden="true" />
+			</button>
+		{/if}
+		{#if showMath}
+			<button
+				type="button"
+				onclick={insertMath}
+				disabled={!editor}
+				title="Sisipkan rumus"
+				aria-label="Sisipkan rumus"
+				class={btn}
+			>
+				<Sigma size={16} aria-hidden="true" />
+			</button>
+		{/if}
 	</div>
 </div>
