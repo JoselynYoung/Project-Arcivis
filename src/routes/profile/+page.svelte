@@ -229,7 +229,7 @@
 							bind:value={nama}
 							maxlength={80}
 							aria-label="Nama tampilan"
-							class="focus:border-primary-500 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-lg font-bold text-slate-800 focus:outline-none"
+							class="focus:border-primary-500 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-lg font-bold text-slate-800 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 						/>
 						<button
 							type="button"

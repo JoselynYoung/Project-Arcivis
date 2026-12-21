@@ -14,9 +14,9 @@
 	} = $props();
 
 	const btn =
-		'rounded-lg p-1.5 text-slate-500 transition hover:bg-white hover:text-slate-800 hover:shadow-sm focus:outline-none disabled:opacity-40';
+		'rounded-lg p-1.5 text-slate-500 transition hover:bg-white hover:text-slate-800 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 disabled:opacity-40';
 	const textBtn =
-		'min-w-8 rounded-lg px-2 py-1.5 text-sm text-slate-500 transition hover:bg-white hover:text-slate-800 hover:shadow-sm focus:outline-none disabled:opacity-40';
+		'min-w-8 rounded-lg px-2 py-1.5 text-sm text-slate-500 transition hover:bg-white hover:text-slate-800 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 disabled:opacity-40';
 	const divider = 'mx-1 h-5 w-px shrink-0 bg-slate-200';
 
 	const active = 'bg-white text-slate-900 shadow-sm';

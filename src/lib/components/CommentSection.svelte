@@ -107,7 +107,7 @@
 			maxlength="2000"
 			placeholder="Tulis komentar..."
 			aria-label="Tulis komentar"
-			class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 shadow-inner placeholder:text-slate-400 focus:bg-white focus:outline-none"
+			class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 shadow-inner placeholder:text-slate-400 focus:bg-white focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 		></textarea>
 		<button
 			type="button"

@@ -506,7 +506,7 @@
 											<button
 												type="button"
 												onclick={() => (detail = { kind: 'soal', id: question.id })}
-												class="mt-2 text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
+												class="mt-2 text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 											>
 												Lihat kiriman
 											</button>
@@ -562,7 +562,7 @@
 											<button
 												type="button"
 												onclick={() => (detail = { kind: 'tulisan', id: item.id })}
-												class="mt-2 text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
+												class="mt-2 text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 											>
 												Lihat kiriman
 											</button>
@@ -573,7 +573,7 @@
 															type="button"
 															aria-expanded={expandedId === item.id}
 															onclick={() => (expandedId = expandedId === item.id ? null : item.id)}
-															class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-primary-200 hover:bg-primary-50/50 focus:outline-none"
+															class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-primary-200 hover:bg-primary-50/50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 														>
 															Tindakan
 															<ChevronRight
@@ -586,7 +586,7 @@
 														</button>
 														<div
 															aria-hidden={expandedId !== item.id}
-															class="flex shrink-0 items-center gap-1.5 overflow-hidden transition-all duration-300 ease-out {expandedId ===
+															class="flex shrink-0 items-center gap-1.5 overflow-hidden transition-[max-width,opacity,translate] duration-300 ease-out {expandedId ===
 															item.id
 																? 'max-w-80 translate-x-0 opacity-100'
 																: 'max-w-0 translate-x-2 opacity-0'}"
@@ -596,7 +596,7 @@
 																disabled={actingId !== null}
 																tabindex={expandedId === item.id ? 0 : -1}
 																onclick={() => moderate(item.id, 'revisi')}
-																class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-50 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+																class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
 															>
 																Minta revisi
 															</button>
@@ -605,7 +605,7 @@
 																disabled={actingId !== null}
 																tabindex={expandedId === item.id ? 0 : -1}
 																onclick={() => moderate(item.id, 'ditolak')}
-																class="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+																class="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
 															>
 																Tolak
 															</button>
@@ -614,7 +614,7 @@
 																disabled={actingId !== null}
 																tabindex={expandedId === item.id ? 0 : -1}
 																onclick={() => moderate(item.id, 'diverifikasi')}
-																class="shrink-0 rounded-lg bg-primary-600 px-2.5 py-2 text-[11px] font-semibold text-white transition hover:bg-primary-700 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+																class="shrink-0 rounded-lg bg-primary-600 px-2.5 py-2 text-[11px] font-semibold text-white transition hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
 															>
 																{actingId === item.id ? 'Menyimpan...' : 'Setujui'}
 															</button>
@@ -674,7 +674,7 @@
 											<button
 												type="button"
 												onclick={() => (detail = { kind: 'tulisan', id: item.id })}
-												class="mt-2 text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
+												class="mt-2 text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 											>
 												Lihat kiriman
 											</button>
@@ -685,7 +685,7 @@
 															type="button"
 															aria-expanded={expandedId === item.id}
 															onclick={() => (expandedId = expandedId === item.id ? null : item.id)}
-															class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-primary-200 hover:bg-primary-50/50 focus:outline-none"
+															class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-primary-200 hover:bg-primary-50/50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 														>
 															Tindakan
 															<ChevronRight
@@ -698,7 +698,7 @@
 														</button>
 														<div
 															aria-hidden={expandedId !== item.id}
-															class="flex shrink-0 items-center gap-1.5 overflow-hidden transition-all duration-300 ease-out {expandedId ===
+															class="flex shrink-0 items-center gap-1.5 overflow-hidden transition-[max-width,opacity,translate] duration-300 ease-out {expandedId ===
 															item.id
 																? 'max-w-80 translate-x-0 opacity-100'
 																: 'max-w-0 translate-x-2 opacity-0'}"
@@ -708,7 +708,7 @@
 																disabled={actingId !== null}
 																tabindex={expandedId === item.id ? 0 : -1}
 																onclick={() => moderate(item.id, 'revisi')}
-																class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-50 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+																class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
 															>
 																Minta revisi
 															</button>
@@ -717,7 +717,7 @@
 																disabled={actingId !== null}
 																tabindex={expandedId === item.id ? 0 : -1}
 																onclick={() => moderate(item.id, 'ditolak')}
-																class="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+																class="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
 															>
 																Tolak
 															</button>
@@ -726,7 +726,7 @@
 																disabled={actingId !== null}
 																tabindex={expandedId === item.id ? 0 : -1}
 																onclick={() => moderate(item.id, 'diverifikasi')}
-																class="shrink-0 rounded-lg bg-primary-600 px-2.5 py-2 text-[11px] font-semibold text-white transition hover:bg-primary-700 focus:outline-none disabled:pointer-events-none disabled:opacity-50"
+																class="shrink-0 rounded-lg bg-primary-600 px-2.5 py-2 text-[11px] font-semibold text-white transition hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
 															>
 																{actingId === item.id ? 'Menyimpan...' : 'Setujui'}
 															</button>
@@ -927,7 +927,7 @@
 					<div class="flex flex-wrap items-center gap-3">
 						<a
 							href={resolve('/contribute/[id]', { id: detailTulisan.id })}
-							class="text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus:outline-none"
+							class="text-[11px] font-semibold text-primary-600 transition hover:text-primary-700 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 						>
 							Lanjut edit
 						</a>
@@ -936,7 +936,7 @@
 								type="button"
 								disabled={actingId !== null}
 								onclick={() => resubmit(detailTulisan.id)}
-								class="text-[11px] font-semibold text-emerald-600 transition hover:text-emerald-700 focus:underline focus:outline-none disabled:opacity-50"
+								class="text-[11px] font-semibold text-emerald-600 transition hover:text-emerald-700 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
 							>
 								{actingId === detailTulisan.id
 									? 'Mengirim...'
@@ -950,7 +950,7 @@
 								type="button"
 								disabled={actingId !== null}
 								onclick={() => removeMine(detailTulisan.id)}
-								class="text-[11px] font-semibold text-red-500 transition hover:text-red-600 focus:underline focus:outline-none disabled:opacity-50"
+								class="text-[11px] font-semibold text-red-500 transition hover:text-red-600 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
 							>
 								Hapus
 							</button>
@@ -986,7 +986,7 @@
 								type="button"
 								disabled={actingId !== null}
 								onclick={() => moderate(detailTulisan.id, 'revisi')}
-								class="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-50 focus:outline-none disabled:opacity-50"
+								class="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
 							>
 								Minta revisi
 							</button>
@@ -994,7 +994,7 @@
 								type="button"
 								disabled={actingId !== null}
 								onclick={() => moderate(detailTulisan.id, 'ditolak')}
-								class="rounded-lg border border-red-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none disabled:opacity-50"
+								class="rounded-lg border border-red-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
 							>
 								Tolak
 							</button>
@@ -1002,7 +1002,7 @@
 								type="button"
 								disabled={actingId !== null}
 								onclick={() => moderate(detailTulisan.id, 'diverifikasi')}
-								class="rounded-lg bg-primary-600 px-2.5 py-2 text-[11px] font-semibold text-white transition hover:bg-primary-700 focus:outline-none disabled:opacity-50"
+								class="rounded-lg bg-primary-600 px-2.5 py-2 text-[11px] font-semibold text-white transition hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
 							>
 								{actingId === detailTulisan.id ? 'Menyimpan...' : 'Setujui'}
 							</button>

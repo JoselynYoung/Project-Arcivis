@@ -399,7 +399,7 @@
 									type="button"
 									onclick={() => toggleTag(tag.id)}
 									aria-pressed={tagIds.includes(tag.id)}
-									class="rounded-full px-3 py-1 text-xs transition focus:outline-none {tagIds.includes(
+									class="rounded-full px-3 py-1 text-xs transition focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none {tagIds.includes(
 										tag.id
 									)
 										? 'bg-primary-600 font-medium text-white'
@@ -467,7 +467,7 @@
 						<button
 							type="button"
 							onclick={() => (step = 1)}
-							class="inline-flex h-11 items-center gap-2 self-start rounded-lg px-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 focus:outline-none sm:self-auto"
+							class="inline-flex h-11 items-center gap-2 self-start rounded-lg px-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none sm:self-auto"
 						>
 							<ArrowLeft size={16} aria-hidden="true" />Kembali ke detail
 						</button>

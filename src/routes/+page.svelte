@@ -116,7 +116,7 @@
 						onclick={() => (currentIndex = i)}
 						type="button"
 						aria-label={`Pilih banner ${banner.judul}`}
-						class="h-1.5 rounded-full transition-all {i === currentIndex
+						class="h-1.5 rounded-full transition-colors {i === currentIndex
 							? 'w-4 bg-white'
 							: 'w-1.5 bg-white/50'}"
 					></button>
@@ -126,7 +126,7 @@
 			<button
 				onclick={prev}
 				type="button"
-				aria-label="Previous banner"
+				aria-label="Banner sebelumnya"
 				class="absolute top-1/2 left-2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
 			>
 				‹
@@ -135,7 +135,7 @@
 			<button
 				onclick={next}
 				type="button"
-				aria-label="Next banner"
+				aria-label="Banner berikutnya"
 				class="absolute top-1/2 right-2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
 			>
 				›

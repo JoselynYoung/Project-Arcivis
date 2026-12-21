@@ -41,7 +41,7 @@
 		}}
 		aria-label="Laporkan konten"
 		aria-expanded={open}
-		class="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition-all hover:bg-slate-50"
+		class="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition-colors hover:bg-slate-50"
 	>
 		<Flag size={18} class={sent ? 'fill-amber-400 text-amber-500' : ''} />
 	</button>
@@ -55,7 +55,7 @@
 				Alasan
 				<select
 					bind:value={reason}
-					class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none"
+					class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					{#each REPORT_REASONS as option (option)}
 						<option value={option}>{option}</option>
