@@ -111,14 +111,14 @@
 					type="button"
 					onclick={toggleBookmark}
 					aria-label="Simpan ke Bookmark"
-					class="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition-all hover:bg-slate-50"
+					class="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition-colors hover:bg-slate-50"
 				>
 					<Bookmark size={16} class={isBookmarked ? 'fill-amber-400 text-amber-500' : ''} />
 				</button>
 				<button
 					type="button"
 					aria-label="Bagikan"
-					class="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition-all hover:bg-slate-50"
+					class="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition-colors hover:bg-slate-50"
 				>
 					<Share2 size={16} />
 				</button>

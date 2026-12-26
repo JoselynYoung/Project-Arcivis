@@ -50,6 +50,11 @@
 	},
 	"dependencies": {
 		"@lucide/svelte": "^1.25.0",
-		"@supabase/supabase-js": "^2.116.0"
+		"@supabase/supabase-js": "^2.116.0",
+		"@tiptap/core": "^3.35.0",
+		"@tiptap/extension-image": "^3.35.0",
+		"@tiptap/extension-placeholder": "^3.35.0",
+		"@tiptap/starter-kit": "^3.35.0",
+		"katex": "^0.19.1"
 	}
 }

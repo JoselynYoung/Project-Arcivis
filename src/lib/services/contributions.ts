@@ -1,58 +1,83 @@
 import { supabase } from './supabaseClient';
 import type { Json } from '#lib/types/database.types';
+import { isEmptyDoc, normalizeDoc } from './tiptapDoc';
 
 export type ContributionType = 'article' | 'learning';
 
-export interface ContributionDraft {
-	type: ContributionType;
-	title: string;
-	subjectId: string | null;
-	description: string;
-	bodyText: string;
-	coverFile?: File | null;
-	tagIds?: string[];
-}
-
-// Markdown-lite to Tiptap v1: blank line = block break; `# `/`## `/`### `
-// headings (levels 1-3); `> ` quote lines merge into one blockquote;
+// Markdown-lite to Tiptap v1: blank line = block break; `# `..`###### `
+// headings (levels 1-6, validator 0031); `> ` quote lines merge into one blockquote;
 // `- ` and `1. ` list items merge into bullet/ordered lists;
-// `![alt](path)` image lines; `**bold**` and `*italic*` inline marks
-// (`\*` stays literal). Validator (0005 + 0026, compat 0006/0027, blockquote nesting 0028) accepts exactly these shapes.
+// `![alt](path)` image lines; `$$latex$$` own-line math; `**bold**` and `*italic*`
+// inline marks (`\*` stays literal). Validator accepts exactly these shapes.
 interface TextLeaf {
 	type: 'text';
 	text: string;
-	marks?: { type: string }[];
+	marks?: { type: string; attrs?: Record<string, string> }[];
 }
 
-function parseInline(text: string): TextLeaf[] {
-	const leaves: TextLeaf[] = [];
-	const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
+type InlineNode = TextLeaf | { type: 'math'; attrs: { latex: string } };
+
+const INLINE_PATTERN =
+	/`[^`\n]+`|__[^_\n]+__|~~[^~\n]+~~|\[[^\]\n]+\]\([^)\s\n]+\)|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\$\$[^$\n]+\$\$|\$[^$\n]+\$/g;
+
+function pushText(leaves: InlineNode[], text: string): void {
+	const cleaned = text.replace(/\\\*/g, '*');
+	if (cleaned.length === 0) return;
+	const last = leaves[leaves.length - 1];
+	if (last && last.type === 'text' && !last.marks) {
+		last.text += cleaned;
+	} else {
+		leaves.push({ type: 'text', text: cleaned });
+	}
+}
+
+function parseInline(text: string): InlineNode[] {
+	const leaves: InlineNode[] = [];
+	const pattern = new RegExp(INLINE_PATTERN.source, 'g');
 	let last = 0;
 	let match: RegExpExecArray | null;
 	while ((match = pattern.exec(text)) !== null) {
-		if (match.index > last) {
-			leaves.push({ type: 'text', text: text.slice(last, match.index).replace(/\\\*/g, '*') });
-		}
+		if (match.index > last) pushText(leaves, text.slice(last, match.index));
 		const token = match[0];
-		if (token.startsWith('**')) {
-			leaves.push({
-				type: 'text',
-				text: token.slice(2, -2).replace(/\\\*/g, '*'),
-				marks: [{ type: 'bold' }]
-			});
+		if (token.startsWith('`')) {
+			leaves.push({ type: 'text', text: token.slice(1, -1), marks: [{ type: 'code' }] });
+		} else if (token.startsWith('__')) {
+			leaves.push({ type: 'text', text: token.slice(2, -2), marks: [{ type: 'underline' }] });
+		} else if (token.startsWith('~~')) {
+			leaves.push({ type: 'text', text: token.slice(2, -2), marks: [{ type: 'strike' }] });
+		} else if (token.startsWith('[')) {
+			const closeBracket = token.indexOf('](');
+			const label = token.slice(1, closeBracket);
+			const href = token.slice(closeBracket + 2, -1);
+			if (isSafeHref(href)) {
+				leaves.push({ type: 'text', text: label, marks: [{ type: 'link', attrs: { href } }] });
+			} else {
+				pushText(leaves, token);
+			}
+		} else if (token.startsWith('**')) {
+			leaves.push({ type: 'text', text: token.slice(2, -2), marks: [{ type: 'bold' }] });
+		} else if (token.startsWith('*')) {
+			leaves.push({ type: 'text', text: token.slice(1, -1), marks: [{ type: 'italic' }] });
 		} else {
-			leaves.push({
-				type: 'text',
-				text: token.slice(1, -1).replace(/\\\*/g, '*'),
-				marks: [{ type: 'italic' }]
-			});
+			const latex = token.replace(/^\${1,2}|\${1,2}$/g, '').trim();
+			if (latex.length > 0) {
+				leaves.push({ type: 'math', attrs: { latex } });
+			} else {
+				pushText(leaves, token);
+			}
 		}
 		last = match.index + token.length;
 	}
-	if (last < text.length) {
-		leaves.push({ type: 'text', text: text.slice(last).replace(/\\\*/g, '*') });
-	}
-	return leaves.filter((leaf) => leaf.text.length > 0);
+	if (last < text.length) pushText(leaves, text.slice(last));
+	return leaves.filter((leaf) => leaf.type !== 'text' || leaf.text.length > 0);
+}
+
+// Mirror of the href rule in migration 0032: unsafe links stay literal text.
+export function isSafeHref(href: string): boolean {
+	if (href.length === 0 || href.length > 2000 || href.includes(' ')) return false;
+	const lower = href.toLowerCase();
+	if (lower.startsWith('javascript:')) return false;
+	return lower.startsWith('http://') || lower.startsWith('https://') || href.startsWith('/');
 }
 
 interface BlockNode {
@@ -61,16 +86,17 @@ interface BlockNode {
 	attrs?: Record<string, unknown>;
 }
 
-const HEADING_MATCH = /^(#{1,3})\s+(.*)$/;
+const HEADING_MATCH = /^(#{1,6})\s+(.*)$/;
 const QUOTE_MATCH = /^>\s?(.*)$/;
-const LIST_MATCH = /^(?:-|\d+\.)\s+(.*)$/;
+const LIST_MATCH = /^(?:-|•|\*|\d+[.)]|[\p{L}][.)])\s+(.*)$/u;
 const IMAGE_MATCH = /^!\[([^\]]*)\]\(([^)]+)\)$/;
+const MATH_MATCH = /^\$\$(.+)\$\$$/;
 
 export function buildDraftBody(text: string): Json {
 	const lines = text.split('\n');
 	const content: BlockNode[] = [];
-	let quoteBuffer: TextLeaf[][] = [];
-	let listBuffer: { ordered: boolean; items: TextLeaf[][] } | null = null;
+	let quoteBuffer: InlineNode[][] = [];
+	let listBuffer: { ordered: boolean; items: InlineNode[][] } | null = null;
 
 	const flushQuote = () => {
 		if (quoteBuffer.length > 0) {
@@ -105,7 +131,7 @@ export function buildDraftBody(text: string): Json {
 			flushQuote();
 			content.push({
 				type: 'heading',
-				attrs: { level: Math.min(heading[1].length, 3) },
+				attrs: { level: heading[1].length },
 				content: parseInline(heading[2])
 			});
 			continue;
@@ -120,7 +146,7 @@ export function buildDraftBody(text: string): Json {
 
 		const list = LIST_MATCH.exec(line);
 		if (list) {
-			const ordered = /^\d+\./.test(line);
+			const ordered = /^(?:\d+|[\p{L}])[.)]/u.test(line);
 			if (listBuffer && listBuffer.ordered !== ordered) flushQuote();
 			if (!listBuffer) {
 				listBuffer = { ordered, items: [] };
@@ -135,6 +161,16 @@ export function buildDraftBody(text: string): Json {
 			content.push({
 				type: 'paragraph',
 				content: [{ type: 'image', attrs: { path: image[2].trim() } }]
+			});
+			continue;
+		}
+
+		const math = MATH_MATCH.exec(line);
+		if (math && math[1].trim().length > 0) {
+			flushQuote();
+			content.push({
+				type: 'paragraph',
+				content: [{ type: 'math', attrs: { latex: math[1].trim() } }]
 			});
 			continue;
 		}
@@ -252,7 +288,7 @@ export interface FinalizeInput {
 	title: string;
 	subjectId: string | null;
 	description: string;
-	bodyText: string;
+	body: Json;
 	coverUrl: string | null;
 	tagIds: string[];
 }
@@ -262,12 +298,8 @@ export async function finalizeDraft(input: FinalizeInput): Promise<{ error: stri
 	if (title.length === 0) return { error: 'Judul tidak boleh kosong.' };
 	if (title.length > 200) return { error: 'Judul terlalu panjang (maksimal 200 karakter).' };
 
-	let body: Json;
-	try {
-		body = buildDraftBody(input.bodyText);
-	} catch {
-		return { error: 'Isi tulisan tidak boleh kosong.' };
-	}
+	const body = normalizeDoc(input.body);
+	if (isEmptyDoc(body)) return { error: 'Isi tulisan tidak boleh kosong.' };
 
 	const { error } = await supabase
 		.from('content')
@@ -276,7 +308,7 @@ export async function finalizeDraft(input: FinalizeInput): Promise<{ error: stri
 			title,
 			subject_id: input.subjectId,
 			description: input.description.trim() || null,
-			body: body as Json,
+			body,
 			cover_image: input.coverUrl
 		})
 		.eq('id', input.id);
@@ -293,72 +325,6 @@ export async function finalizeDraft(input: FinalizeInput): Promise<{ error: stri
 	return { error: null };
 }
 
-export async function submitContribution(
-	draft: ContributionDraft
-): Promise<{ data: { id: string } | null; error: string | null }> {
-	const title = draft.title.trim();
-
-	if (title.length === 0) {
-		return { data: null, error: 'Judul tidak boleh kosong.' };
-	}
-
-	if (title.length > 200) {
-		return { data: null, error: 'Judul terlalu panjang (maksimal 200 karakter).' };
-	}
-
-	let body: Json;
-	try {
-		body = buildDraftBody(draft.bodyText);
-	} catch {
-		return {
-			data: null,
-			error: 'Isi tulisan tidak boleh kosong.'
-		};
-	}
-
-	const {
-		data: { user }
-	} = await supabase.auth.getUser();
-	if (!user) return { data: null, error: 'Not signed in' };
-
-	let coverUrl: string | null = null;
-	if (draft.coverFile) {
-		const uploaded = await uploadCover(draft.coverFile, user.id);
-		if (uploaded.error) return { data: null, error: uploaded.error };
-		coverUrl = uploaded.data;
-	}
-
-	const { data, error } = await supabase
-		.from('content')
-		.insert({
-			type: draft.type,
-			title,
-			subject_id: draft.subjectId,
-			description: draft.description.trim() || null,
-			body: body as Json,
-			cover_image: coverUrl,
-			editor_schema_version: 1,
-			status: 'draft',
-			author_id: user.id
-		})
-		.select('id')
-		.single();
-
-	if (error) {
-		return { data: null, error: error.message };
-	}
-
-	const row = data as unknown as { id: string };
-	const tagIds = draft.tagIds ?? [];
-	if (tagIds.length > 0) {
-		const { error: tagError } = await supabase
-			.from('content_tags')
-			.insert(tagIds.map((tagId) => ({ content_id: row.id, tag_id: tagId })));
-		if (tagError) return { data: { id: row.id }, error: tagError.message };
-	}
-
-	return { data: { id: row.id }, error: null };
-}
 export interface MyContribution {
 	id: string;
 	title: string;
@@ -418,4 +384,47 @@ export async function getMyContributions(): Promise<{
 		data: ((data ?? []) as unknown as MyContributionRow[]).map(mapMyContributionRow),
 		error: null
 	};
+}
+
+export interface SubmissionBody {
+	body: unknown;
+	editorSchemaVersion: number;
+}
+
+// Body for the "Lihat kiriman" dialog. No author filter — RLS decides:
+// authors read own rows, moderators read everything under review.
+export async function getSubmissionBody(id: string): Promise<{
+	data: SubmissionBody | null;
+	error: string | null;
+}> {
+	const {
+		data: { user }
+	} = await supabase.auth.getUser();
+	if (!user) return { data: null, error: 'Not signed in' };
+
+	const { data, error } = await supabase
+		.from('content')
+		.select('body, editor_schema_version')
+		.eq('id', id)
+		.maybeSingle();
+
+	if (error) return { data: null, error: error.message };
+	if (!data) return { data: null, error: 'Kiriman tidak ditemukan atau tidak dapat diakses.' };
+	const row = data as unknown as { body: unknown; editor_schema_version: number | null };
+	return {
+		data: { body: row.body, editorSchemaVersion: row.editor_schema_version ?? 1 },
+		error: null
+	};
+}
+
+// Author deletes own content. RLS allows draft/revisi/ditolak (plus admin).
+// Storage assets orphan on purpose — a cleanup job owns that, not the UI.
+export async function deleteOwnContent(id: string): Promise<{ error: string | null }> {
+	const {
+		data: { user }
+	} = await supabase.auth.getUser();
+	if (!user) return { error: 'Not signed in' };
+
+	const { error } = await supabase.from('content').delete().eq('id', id);
+	return { error: error?.message ?? null };
 }

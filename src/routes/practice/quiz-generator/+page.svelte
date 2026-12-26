@@ -83,7 +83,7 @@
 				<button
 					type="button"
 					onclick={() => (selectedSubject = subject.name)}
-					class="shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-all {selectedSubject ===
+					class="shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors {selectedSubject ===
 					subject.name
 						? 'border-primary-600 bg-primary-600 text-white shadow-sm'
 						: 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}"
@@ -102,7 +102,7 @@
 				<button
 					type="button"
 					onclick={() => (selectedTopic = topic)}
-					class="shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-all {selectedTopic ===
+					class="shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors {selectedTopic ===
 					topic
 						? 'border-primary-600 bg-primary-600 text-white shadow-sm'
 						: 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}"
@@ -122,7 +122,7 @@
 					<button
 						type="button"
 						onclick={() => (selectedDifficulty = diff)}
-						class="flex cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-left text-sm transition-all {selectedDifficulty ===
+						class="flex cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-left text-sm transition-colors {selectedDifficulty ===
 						diff
 							? 'border-primary-600 bg-primary-50 font-medium text-primary-700'
 							: 'border-slate-200 text-slate-700 hover:bg-slate-50'}"
@@ -143,7 +143,7 @@
 					<button
 						type="button"
 						onclick={() => (selectedAmount = amount)}
-						class="shrink-0 cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-medium transition-all {selectedAmount ===
+						class="shrink-0 cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors {selectedAmount ===
 						amount
 							? 'border-primary-600 bg-primary-600 text-white shadow-sm'
 							: 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}"
@@ -163,7 +163,7 @@
 				<button
 					type="button"
 					onclick={() => (selectedMode = mode.id)}
-					class="flex cursor-pointer flex-col items-start gap-1 rounded-xl border p-4 text-left transition-all {selectedMode ===
+					class="flex cursor-pointer flex-col items-start gap-1 rounded-xl border p-4 text-left transition-colors {selectedMode ===
 					mode.id
 						? 'border-primary-600 bg-primary-50'
 						: 'border-slate-200 hover:bg-slate-50'}"
@@ -195,7 +195,7 @@
 		<button
 			type="button"
 			onclick={startSession}
-			class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-3.5 text-base font-bold text-white shadow-md transition-all hover:bg-primary-700 hover:shadow-lg"
+			class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-3.5 text-base font-bold text-white shadow-md transition-[background-color,box-shadow] hover:bg-primary-700 hover:shadow-lg"
 		>
 			<Play size={18} />
 			Mulai Latihan

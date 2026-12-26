@@ -1,4 +1,5 @@
 <script lang="ts">
+	import katex from 'katex';
 	import ContentBody from './ContentBody.svelte';
 
 	export interface ContentBodyDocument {
@@ -54,12 +55,19 @@
 			: [];
 	}
 
+	function linkOf(node: ContentNode): string | null {
+		const href = marksOf(node).find((mark) => mark.type === 'link')?.attrs?.href;
+		return typeof href === 'string' && href.length > 0 ? href : null;
+	}
+
 	function markClasses(node: ContentNode): string {
 		return marksOf(node)
 			.map((mark) => {
 				if (mark.type === 'bold') return 'font-bold';
 				if (mark.type === 'italic') return 'italic';
 				if (mark.type === 'underline') return 'underline';
+				if (mark.type === 'strike') return 'line-through';
+				if (mark.type === 'code') return 'rounded bg-slate-100 px-1 font-mono text-[0.9em]';
 				if (mark.type === 'fontFamily') return fontClasses[String(mark.attrs?.fontFamily)] ?? '';
 				if (mark.type === 'fontSize') return sizeClasses[String(mark.attrs?.fontSize)] ?? '';
 				return '';
@@ -77,6 +85,14 @@
 
 	function isV1Document(value: unknown): value is ContentBodyDocument {
 		return editorSchemaVersion === 1 && asNode(value)?.type === 'doc';
+	}
+
+	function mathHtml(latex: string): string {
+		try {
+			return katex.renderToString(latex, { throwOnError: false });
+		} catch {
+			return `<code>${latex.replace(/</g, '&lt;')}</code>`;
+		}
 	}
 </script>
 
@@ -114,10 +130,15 @@
 				{#if childNode}<ContentBody node={childNode} {editorSchemaVersion} />{/if}
 			{/each}
 		</svelte:element>
+	{:else if node.type === 'text' && typeof node.text === 'string' && linkOf(node)}
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- user-authored absolute/relative href, validated safe by isSafeHref; resolve() is for app routes -->
+		<a href={linkOf(node)} class="font-medium text-primary-600 underline">{node.text}</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	{:else if node.type === 'text' && typeof node.text === 'string'}
 		<span class={markClasses(node)}>{node.text}</span>
 	{:else if node.type === 'math' && typeof node.attrs?.latex === 'string'}
-		<span class="font-mono" role="math" aria-label="Rumus matematika">{node.attrs.latex}</span>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+		{@html mathHtml(node.attrs.latex)}
 	{:else if node.type === 'image' && typeof node.attrs?.path === 'string'}
 		<figure class="my-4">
 			<img

@@ -328,7 +328,9 @@ export type Database = {
 					explanation: string | null;
 					id: string;
 					options: Json;
+					option_explanations: Json | null;
 					status: string;
+					stimulus_json: Json | null;
 					subject_id: string | null;
 					text: string;
 					topic: string | null;
@@ -341,7 +343,9 @@ export type Database = {
 					explanation?: string | null;
 					id?: string;
 					options: Json;
+					option_explanations?: Json | null;
 					status?: string;
+					stimulus_json?: Json | null;
 					subject_id?: string | null;
 					text: string;
 					topic?: string | null;
@@ -355,6 +359,7 @@ export type Database = {
 					id?: string;
 					options?: Json;
 					status?: string;
+					stimulus_json?: Json | null;
 					subject_id?: string | null;
 					text?: string;
 					topic?: string | null;
@@ -495,6 +500,51 @@ export type Database = {
 					{
 						foreignKeyName: 'revisions_editor_id_fkey';
 						columns: ['editor_id'];
+						isOneToOne: false;
+						referencedRelation: 'profiles';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			review_notes: {
+				Row: {
+					content_id: string;
+					created_at: string;
+					decision: string;
+					id: string;
+					message: string;
+					quote: string;
+					reviewer_id: string | null;
+				};
+				Insert: {
+					content_id: string;
+					created_at?: string;
+					decision: string;
+					id?: string;
+					message?: string;
+					quote?: string;
+					reviewer_id?: string | null;
+				};
+				Update: {
+					content_id?: string;
+					created_at?: string;
+					decision?: string;
+					id?: string;
+					message?: string;
+					quote?: string;
+					reviewer_id?: string | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'review_notes_content_id_fkey';
+						columns: ['content_id'];
+						isOneToOne: false;
+						referencedRelation: 'content';
+						referencedColumns: ['id'];
+					},
+					{
+						foreignKeyName: 'review_notes_reviewer_id_fkey';
+						columns: ['reviewer_id'];
 						isOneToOne: false;
 						referencedRelation: 'profiles';
 						referencedColumns: ['id'];

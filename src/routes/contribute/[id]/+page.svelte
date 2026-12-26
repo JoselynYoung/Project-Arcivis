@@ -1,9 +1,15 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { PenLine } from '@lucide/svelte';
+	import { PenLine, ChevronDown } from '@lucide/svelte';
+	import EditorToolbar from '#lib/components/EditorToolbar.svelte';
+	import RichTextEditor from '#lib/components/RichTextEditor.svelte';
+	import type { Editor } from '@tiptap/core';
 	import { getPublicSubjects } from '#lib/services/subjects';
-	import { updateOwnContent, docToPlainText } from '#lib/services/revisions';
+	import { updateOwnContent } from '#lib/services/revisions';
+	import { uploadBodyImage } from '#lib/services/contributions';
+	import { isEmptyDoc, normalizeDoc } from '#lib/services/tiptapDoc';
+	import type { Json } from '#lib/types/database.types';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -11,7 +17,9 @@
 	const content = $derived(data.content);
 	let title = $state('');
 	let description = $state('');
-	let bodyText = $state('');
+	let bodyDoc = $state<Json | null>(null);
+	let editor = $state<Editor | null>(null);
+	let bodyImageInput = $state<HTMLInputElement | null>(null);
 	let loaded = $state(false);
 	let subjects = $state<{ id: string; name: string }[]>([]);
 	let subjectId = $state<string | null>(null);
@@ -25,12 +33,30 @@
 		title = content.title;
 		description = content.description;
 		subjectId = content.subjectId;
-		bodyText = docToPlainText(content.body);
+		bodyDoc = normalizeDoc(content.body);
 		getPublicSubjects().then(({ data: list, error: subjectsError }) => {
 			if (subjectsError) console.error('Failed to load subjects:', subjectsError);
 			else subjects = list;
 		});
 	});
+	// Body images land straight in the editor (Tiptap node, path-only attrs).
+	function insertBodyImage(path: string) {
+		editor?.chain().focus().insertContent({ type: 'image', attrs: { path } }).run();
+	}
+
+	// Body Image Upload Handler
+	async function onBodyImagePicked(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0] ?? null;
+		input.value = '';
+		if (!file || !content) return;
+		const { data: path, error: uploadError } = await uploadBodyImage(file, content.id);
+		if (uploadError || !path) {
+			error = uploadError ?? 'Gagal mengunggah gambar.';
+			return;
+		}
+		insertBodyImage(path);
+	}
 
 	async function submit(event: Event) {
 		event.preventDefault();
@@ -38,10 +64,17 @@
 		saving = true;
 		error = null;
 
+		const body = normalizeDoc(editor ? editor.getJSON() : bodyDoc);
+		if (isEmptyDoc(body)) {
+			saving = false;
+			error = 'Isi tulisan tidak boleh kosong.';
+			return;
+		}
+
 		const result = await updateOwnContent(content.id, {
 			title,
 			description,
-			bodyText,
+			body,
 			subjectId
 		});
 
@@ -56,7 +89,7 @@
 	}
 </script>
 
-<div class="mx-auto w-full max-w-2xl pb-12">
+<div class="mx-auto w-full max-w-5xl pb-12">
 	{#if data.contentError}
 		<div class="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
 			<h1 class="mb-2 text-xl font-bold text-slate-800">Tulisan Tidak Dapat Dimuat</h1>
@@ -68,7 +101,7 @@
 			<p class="text-sm text-slate-500">Hanya penulis yang bisa mengubah tulisannya.</p>
 		</div>
 	{:else}
-		<div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+		<div class="rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8">
 			<h1 class="mb-1 flex items-center gap-2 text-xl font-bold text-slate-800">
 				<PenLine size={20} class="text-primary-600" /> Ubah tulisan
 			</h1>
@@ -82,7 +115,7 @@
 				</p>
 			{/if}
 
-			<form onsubmit={submit} class="flex flex-col gap-4">
+			<form onsubmit={submit} class="flex flex-col gap-5">
 				<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
 					Judul
 					<input
@@ -90,43 +123,56 @@
 						required
 						maxlength={200}
 						bind:value={title}
-						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+						placeholder="Judul tulisanmu"
+						class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 					/>
 				</label>
 				<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
 					Mapel
-					<select
-						bind:value={subjectId}
-						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus:outline-none"
-					>
-						<option value={null}>Umum</option>
-						{#each subjects as subject (subject.id)}
-							<option value={subject.id}>{subject.name}</option>
-						{/each}
-					</select>
+					<span class="relative block">
+						<select
+							bind:value={subjectId}
+							class="h-11 w-full cursor-pointer appearance-none rounded-xl border border-primary-100 bg-white pr-10 pl-4 text-sm text-slate-800 transition outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+						>
+							<option value={null}>Umum</option>
+							{#each subjects as subject (subject.id)}
+								<option value={subject.id}>{subject.name}</option>
+							{/each}
+						</select>
+						<ChevronDown
+							size={16}
+							aria-hidden="true"
+							class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-slate-500"
+						/>
+					</span>
 				</label>
 				<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-					Ringkasan singkat
-					<input
-						type="text"
+					Deskripsi singkat
+					<textarea
 						bind:value={description}
 						maxlength={300}
-						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
-					/>
-				</label>
-				<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-					Isi tulisan
-					<textarea
-						required
-						bind:value={bodyText}
-						rows={10}
-						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none"
+						rows={3}
+						placeholder="Ceritakan singkat apa yang akan dibagikan..."
+						class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 					></textarea>
 				</label>
+				<div class="flex flex-col gap-1.5">
+					<span id="edit-body-label" class="text-sm font-medium text-slate-700">Isi tulisan</span>
+					<EditorToolbar {editor} onUpload={() => bodyImageInput?.click()} />
+					<input
+						bind:this={bodyImageInput}
+						type="file"
+						accept="image/*"
+						class="hidden"
+						onchange={onBodyImagePicked}
+						aria-label="Pilih gambar isi"
+					/>
+					<RichTextEditor bind:content={bodyDoc} bind:editor />
+				</div>
 				<button
 					type="submit"
 					disabled={saving}
-					class="w-full rounded-xl bg-primary-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
+					class="h-11 w-full rounded-xl bg-primary-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
 				>
 					{saving ? 'Menyimpan...' : saved ? 'Tersimpan' : 'Simpan perubahan'}
 				</button>

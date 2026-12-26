@@ -85,7 +85,7 @@
 			<button
 				type="button"
 				aria-label="Bagikan Halaman"
-				class="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition-all hover:bg-slate-50"
+				class="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition-colors hover:bg-slate-50"
 			>
 				<Share2 size={18} />
 			</button>
@@ -140,7 +140,7 @@
 						<div class="flex flex-col gap-3">
 							<a
 								href={resolve('/practice/[id]/quiz', { id: String(pkg.id) })}
-								class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-3.5 text-base font-bold text-white no-underline shadow-md transition-all hover:bg-primary-700 hover:shadow-lg"
+								class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-3.5 text-base font-bold text-white no-underline shadow-md transition-[background-color,box-shadow] hover:bg-primary-700 hover:shadow-lg"
 							>
 								<Play size={18} />
 								<span>Mulai Kerjakan</span>
@@ -148,7 +148,7 @@
 							<button
 								type="button"
 								onclick={() => alert('Fitur unduh PDF segera hadir')}
-								class="w-full rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50"
+								class="w-full rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
 							>
 								Unduh PDF
 							</button>

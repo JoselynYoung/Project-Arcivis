@@ -1,10 +1,13 @@
 import { supabase } from './supabaseClient';
+import type { Json } from '#lib/types/database.types';
 import { getAuthorNames } from './authorNames';
 
 export interface BankQuestion {
 	id: string;
 	text: string;
+	stimulus: unknown;
 	options: string[];
+	optionExplanations: string[];
 	difficulty: string;
 	topic: string;
 	subject: string;
@@ -16,7 +19,9 @@ export interface BankQuestion {
 interface BankRow {
 	id: string;
 	text: string;
+	stimulus_json?: unknown;
 	options: unknown;
+	option_explanations?: unknown;
 	difficulty: string | null;
 	topic: string | null;
 	subject: { name: string } | null;
@@ -30,11 +35,18 @@ export function mapBankRow(row: BankRow, authorName: string | null | undefined):
 	if (!Array.isArray(options) || !options.every((option) => typeof option === 'string')) {
 		throw new Error('BLOCKER: data contract question_bank.options mismatch');
 	}
+	const optionExplanations =
+		Array.isArray(row.option_explanations) &&
+		row.option_explanations.every((explanation) => typeof explanation === 'string')
+			? (row.option_explanations as string[])
+			: [];
 
 	return {
 		id: row.id,
 		text: row.text,
+		stimulus: row.stimulus_json ?? null,
 		options,
+		optionExplanations,
 		difficulty: row.difficulty ?? '',
 		topic: row.topic ?? '',
 		subject: row.subject?.name ?? 'Umum',
@@ -45,7 +57,7 @@ export function mapBankRow(row: BankRow, authorName: string | null | undefined):
 }
 
 const bankSelect =
-	'id, text, options, difficulty, topic, status, created_at, author_id, subject:subjects(name)';
+	'id, text, stimulus_json, options, option_explanations, difficulty, topic, status, created_at, author_id, subject:subjects(name)';
 
 export async function getBankQuestions(): Promise<{
 	data: BankQuestion[];
@@ -111,9 +123,11 @@ export interface BankSubmission {
 	topic: string;
 	difficulty: string;
 	text: string;
+	stimulus?: unknown;
 	options: string[];
 	correctIndex: number;
 	explanation: string;
+	optionExplanations?: string[];
 }
 
 export async function submitBankQuestion(
@@ -155,9 +169,14 @@ export async function submitBankQuestion(
 			topic: draft.topic.trim() || null,
 			difficulty: draft.difficulty,
 			text,
+			stimulus_json: (draft.stimulus ?? null) as unknown as Json,
 			options,
 			correct_index: draft.correctIndex,
 			explanation: draft.explanation.trim() || null,
+			option_explanations:
+				draft.optionExplanations && draft.optionExplanations.some((note) => note.trim().length > 0)
+					? draft.optionExplanations.map((note) => note.trim())
+					: null,
 			author_id: user.id,
 			status: 'draft'
 		})

@@ -145,6 +145,23 @@
 		kontribusiMateri = bump(kontribusiMateri);
 	}
 
+	async function removeItem(id: string) {
+		if (submittingId) return;
+		if (!confirm('Hapus kiriman ini permanen? Aksi ini tidak bisa dibatalkan.')) return;
+		submittingId = id;
+		const { deleteOwnContent } = await import('#lib/services/contributions');
+		const { error } = await deleteOwnContent(id);
+		submittingId = null;
+		if (error) {
+			console.error('Failed to delete content:', error);
+			return;
+		}
+		const drop = (list: ContributionItem[]) => list.filter((item) => item.id !== id);
+		kontribusiBacaan = drop(kontribusiBacaan);
+		kontribusiLatihan = drop(kontribusiLatihan);
+		kontribusiMateri = drop(kontribusiMateri);
+	}
+
 	// Derived: Total & Active Count by Tab
 	let semuaKontribusi = $derived([...kontribusiBacaan, ...kontribusiLatihan, ...kontribusiMateri]);
 	let jumlahDiverifikasi = $derived(
@@ -212,7 +229,7 @@
 							bind:value={nama}
 							maxlength={80}
 							aria-label="Nama tampilan"
-							class="focus:border-primary-500 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-lg font-bold text-slate-800 focus:outline-none"
+							class="focus:border-primary-500 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-lg font-bold text-slate-800 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 						/>
 						<button
 							type="button"
@@ -375,7 +392,7 @@
 					<div class="mt-2 flex items-center justify-between gap-2">
 						<p class="text-sm font-medium text-slate-800">{k.judul}</p>
 						<div class="flex shrink-0 items-center gap-2">
-							{#if k.status === 'draft' || k.status === 'direview'}
+							{#if k.status === 'draft' || k.status === 'direview' || k.status === 'revisi'}
 								<a
 									href={resolve('/contribute/[id]', { id: k.id })}
 									class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200"
@@ -383,14 +400,28 @@
 									Ubah
 								</a>
 							{/if}
-							{#if k.status === 'draft'}
+							{#if k.status === 'draft' || k.status === 'revisi'}
 								<button
 									type="button"
 									onclick={() => submitDraft(k.id)}
 									disabled={submittingId === k.id}
 									class="shrink-0 rounded-lg bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100 disabled:text-slate-400"
 								>
-									{submittingId === k.id ? '...' : 'Ajukan review'}
+									{submittingId === k.id
+										? '...'
+										: k.status === 'revisi'
+											? 'Ajukan lagi'
+											: 'Ajukan review'}
+								</button>
+							{/if}
+							{#if k.status === 'draft' || k.status === 'revisi' || k.status === 'ditolak'}
+								<button
+									type="button"
+									onclick={() => removeItem(k.id)}
+									disabled={submittingId === k.id}
+									class="shrink-0 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 disabled:text-slate-400"
+								>
+									Hapus
 								</button>
 							{/if}
 						</div>

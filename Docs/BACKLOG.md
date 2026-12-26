@@ -32,27 +32,25 @@ Ideas scoped but not scheduled into any current stage. No timeline, no commitmen
 - Curated external sources (NASA, NatGeo, BBC, etc. — link/reference only, not scraping).
 - Community writing (already covered by the standard Content workflow).
 
-## Community & Contribution model (the big one — needs real design work before touching schema)
+## Community & Contribution model (current implementation and open decisions)
 
-- **Problem**: current model assumes one author builds one complete package (`content` → `questions`), then publishes. Doesn't fit atomic contribution (one contributor submits one question, usable immediately, without belonging to any package yet).
-- **Direction agreed**: Question Bank — questions reusable across multiple packages via a join table (`question_id` ↔ `package_id`), not `Question` becoming its own standalone Content entity with its own workflow. Keeps future migration light.
+- **Initial problem, partially addressed**: the separate `question_bank` table lets a contributor submit a single question without first building a complete Practice package. It remains separate from curated `content` → `questions`.
+- **Direction agreed**: future reuse of community questions in curated packages should use a join table (`question_id` ↔ `package_id`), not make each `Question` a standalone Content entity. The join table and Quiz Generator integration are not implemented.
 - Two tiers, coexisting (not competing): Community content (usable as soon as it passes basic validation — "rolling release") vs. Verified/Official package (curated, recommended — "stable release").
-- Flow: Upload (draft) → basic validation → Community Content (public, usable) → curator selects → Official Package.
-- **Role vs. content status — kept separate**: Roles are Guest, Member, Contributor, Moderator, Admin (owner decision 2026-10-29: Reviewer and Verifier were merged into Moderator). Authenticated users start as Member; Contributors submit drafts; Moderators judge quality and trust, then publish. Content status stays a fixed linear flow: `draft → direview → diverifikasi`.
-- Admin/Moderator dashboards (`/review-dashboard`, etc.) — not MVP, database can be role-ready without the UI existing yet.
-- Open questions, unresolved on purpose: does small-scale contribution need a new entity (`suggestion`/`revision`), or can it reuse the existing content workflow? Does Community content show publicly immediately or after minimal review? Is a contributor reputation system needed? How does a curator select which community questions make it into an official package?
+- Current `question_bank` flow: contributor draft → moderator review → `diverifikasi`, with `revisi` and `ditolak` outcomes. The verified-only read service exists, but no current app route consumes it as a public question-bank page; official-package selection/reuse remains future work. Community Q&A threads are a separate feature in `communityApp`.
+- **Role vs. content status — kept separate**: database roles are `guest`, `member`, `contributor`, `moderator`, and `admin` (owner decision 2026-10-29: Reviewer and Verifier were merged into Moderator). Authenticated users default to Member; Contributors submit drafts; Moderators review and decide. Content statuses include `draft`, `direview`, `diverifikasi`, `revisi`, and `ditolak`.
+- The content review queue is in `/contribute`; `/review` redirects there. Report triage still has no moderation screen.
+- Open questions, unresolved on purpose: whether a future community contribution type beyond individual questions needs another workflow; whether a contributor reputation system is needed; and how curators choose bank questions for official packages.
 
 ## Community — Atomic Contribution
 
-- Clarify the future model:
-  - Community contributors may eventually submit atomic contributions, such as individual questions, without first constructing a complete official package.
-  - Such contributions may become usable community content after the appropriate validation.
-  - Curators may later select community items for inclusion in verified/official packages.
+- Individual question submission without an official package exists through `question_bank` and `/contribute/soal`.
+- Future work is reusing verified community questions in official packages; the package-selection workflow and join table do not exist yet.
 - Preserve the existing distinction between:
   - community/rolling content;
   - verified/official/stable content.
 - Reviewer and Verifier are merged into Moderator (owner decision 2026-10-29): a Moderator evaluates both quality/correctness and trust/source/publication eligibility.
-- Do not create role tables, dashboards, revision tables, or Community schema in this documentation task.
+- Content revisions and review notes already have schema support. This backlog does not approve additional schema changes; those still require an owner-approved decision.
 
 ## Collections / Thematic Curation
 
@@ -79,5 +77,5 @@ Ideas scoped but not scheduled into any current stage. No timeline, no commitmen
 ## Technical Audit Findings (minor, unscheduled)
 
 - View-count Sybil inflation accepted as low-stakes (anonymous session ids are self-generated; no rate limiting planned).
-- Math/LaTeX rendering (KaTeX): `math` nodes exist in the editor schema but render as plain text. Needs a renderer before math-heavy content ships.
+- KaTeX rendering is implemented in `ContentBody` for structured `math` nodes and in `InlineMath` for bank question strings. The old "math renders as plain text" finding is resolved.
 - Guest accounts (deferred): time-limited guest accounts (e.g. 14 days) for trial use without full signup. Deferred — no design yet.

@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { PenLine } from '@lucide/svelte';
+	import { PenLine, ArrowLeft, ChevronDown } from '@lucide/svelte';
+	import EditorToolbar from '#lib/components/EditorToolbar.svelte';
+	import RichTextEditor from '#lib/components/RichTextEditor.svelte';
+	import type { Editor } from '@tiptap/core';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import AuthNotice from '#lib/components/AuthNotice.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -15,7 +17,8 @@
 		createTag,
 		type ContributionType
 	} from '#lib/services/contributions';
-	import { submitBankQuestion } from '#lib/services/bank';
+	import { isEmptyDoc, normalizeDoc } from '#lib/services/tiptapDoc';
+	import type { Json } from '#lib/types/database.types';
 	import { getMyRole, CONTRIBUTOR_ROLES } from '#lib/services/profile';
 	import { supabase } from '#lib/services/supabaseClient';
 
@@ -26,7 +29,6 @@
 	let subjects = $state<{ id: string; name: string }[]>([]);
 	let allTags = $state<{ id: string; name: string }[]>([]);
 
-	let kirimKind = $state<'tulisan' | 'soal'>('tulisan');
 	let step = $state<1 | 2>(1);
 	let type = $state<ContributionType>('article');
 	let title = $state('');
@@ -37,27 +39,15 @@
 	let coverFile = $state<File | null>(null);
 	let coverPreview = $state<string | null>(null);
 	let draftId = $state<string | null>(null);
-	let bodyText = $state('');
-	let bodyEl = $state<HTMLTextAreaElement | null>(null);
+	let bodyDoc = $state<Json | null>(null);
+	let editor = $state<Editor | null>(null);
 	let coverInput = $state<HTMLInputElement | null>(null);
 	let imageInput = $state<HTMLInputElement | null>(null);
 	let sending = $state(false);
 	let formError = $state<string | null>(null);
 	let sent = $state(false);
 
-	let topic = $state('');
-	let difficulty = $state('Sedang');
-	let text = $state('');
-	let options = $state(['', '', '', '']);
-	let correctIndex = $state(0);
-	let explanation = $state('');
-	let sendingSoal = $state(false);
-	let formErrorSoal = $state<string | null>(null);
-	let sentSoal = $state(false);
-
 	const AUTOSAVE_KEY = 'kontribusi-draft-backup';
-
-	let presetLoaded = $state(false);
 
 	$effect(() => {
 		supabase.auth.getSession().then(async ({ data }) => {
@@ -77,11 +67,11 @@
 			if (raw) {
 				const saved = JSON.parse(raw) as {
 					title?: string;
-					bodyText?: string;
 					description?: string;
+					body?: unknown;
 				};
 				if (typeof saved.title === 'string') title = saved.title;
-				if (typeof saved.bodyText === 'string') bodyText = saved.bodyText;
+				if (saved.body) bodyDoc = normalizeDoc(saved.body);
 				if (typeof saved.description === 'string') description = saved.description;
 			}
 		} catch {
@@ -91,41 +81,15 @@
 
 	$effect(() => {
 		try {
-			localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ title, bodyText, description }));
+			localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ title, body: bodyDoc, description }));
 		} catch {
 			// Storage full or locked; drafts still submit normally.
 		}
 	});
 
-	$effect(() => {
-		if (presetLoaded) return;
-		if (signedIn === null) return;
-		presetLoaded = true;
-		const kind = page.url.searchParams.get('kind');
-		const typeParam = page.url.searchParams.get('type');
-		if (kind === 'soal') {
-			kirimKind = 'soal';
-		} else if (kind === 'tulisan') {
-			kirimKind = 'tulisan';
-		}
-		if (typeParam === 'article' || typeParam === 'learning') {
-			type = typeParam;
-			if (kind !== 'soal') kirimKind = 'tulisan';
-		}
-	});
-
-	// Cursor Snippet Insert
-	function insertAtCursor(snippet: string, cursorBack = 0) {
-		const current = bodyText;
-		const el = bodyEl;
-		const start = el?.selectionStart ?? current.length;
-		const end = el?.selectionEnd ?? current.length;
-		bodyText = current.slice(0, start) + snippet + current.slice(end);
-		const caret = start + snippet.length - cursorBack;
-		requestAnimationFrame(() => {
-			el?.focus();
-			el?.setSelectionRange(caret, caret);
-		});
+	// Body images land straight in the editor (Tiptap node, path-only attrs).
+	function insertBodyImage(path: string) {
+		editor?.chain().focus().insertContent({ type: 'image', attrs: { path } }).run();
 	}
 
 	// Draft Ensure Helper
@@ -183,7 +147,7 @@
 			formError = error ?? 'Gagal mengunggah gambar.';
 			return;
 		}
-		insertAtCursor(`\n\n![gambar](${path})\n\n`);
+		insertBodyImage(path);
 	}
 
 	// Tag Toggle Handler
@@ -244,13 +208,20 @@
 			coverUrl = uploaded.data;
 		}
 
+		const body = normalizeDoc(editor ? editor.getJSON() : bodyDoc);
+		if (isEmptyDoc(body)) {
+			sending = false;
+			formError = 'Isi tulisan tidak boleh kosong.';
+			return;
+		}
+
 		const { error } = await finalizeDraft({
 			id,
 			type,
 			title,
 			subjectId,
 			description,
-			bodyText,
+			body,
 			coverUrl,
 			tagIds
 		});
@@ -268,45 +239,13 @@
 		}
 		title = '';
 		description = '';
-		bodyText = '';
+		bodyDoc = null;
 		tagIds = [];
 		coverFile = null;
 		if (coverPreview) URL.revokeObjectURL(coverPreview);
 		coverPreview = null;
 		draftId = null;
 		step = 1;
-		goto(resolve('/contribute'));
-	}
-
-	// Bank Question Submit Handler
-	async function submitSoal(event: Event) {
-		event.preventDefault();
-		if (sendingSoal) return;
-		sendingSoal = true;
-		formErrorSoal = null;
-
-		const { error } = await submitBankQuestion({
-			subjectId,
-			topic,
-			difficulty,
-			text,
-			options,
-			correctIndex,
-			explanation
-		});
-
-		sendingSoal = false;
-		if (error) {
-			formErrorSoal = error;
-			return;
-		}
-		sentSoal = true;
-		subjectId = null;
-		topic = '';
-		text = '';
-		options = ['', '', '', ''];
-		correctIndex = 0;
-		explanation = '';
 		goto(resolve('/contribute'));
 	}
 </script>
@@ -335,9 +274,42 @@
 		<div class="py-4">
 			<a
 				href={resolve('/contribute')}
-				class="text-sm font-medium text-slate-600 hover:text-slate-800">← Contribute</a
+				class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-slate-800"
 			>
-			<h1 class="mt-3 text-2xl font-bold text-slate-900">Buat kontribusi</h1>
+				<ArrowLeft size={14} aria-hidden="true" /> Contribute
+			</a>
+			<h1 class="mt-8 text-3xl font-semibold tracking-tight text-slate-900">
+				Apa yang ingin kamu bagikan?
+			</h1>
+			<div aria-label="Tahapan kontribusi" class="mt-7 flex items-center gap-3 text-sm font-medium">
+				<span
+					class="inline-flex items-center gap-2 {step === 1 ? 'text-slate-800' : 'text-slate-400'}"
+				>
+					<span
+						class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
+						1
+							? 'bg-primary-600 text-white'
+							: 'bg-slate-100 text-slate-400'}"
+					>
+						1
+					</span>
+					Deskripsi
+				</span>
+				<span class="h-px flex-1 bg-slate-200" aria-hidden="true"></span>
+				<span
+					class="inline-flex items-center gap-2 {step === 2 ? 'text-slate-800' : 'text-slate-400'}"
+				>
+					<span
+						class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
+						2
+							? 'bg-primary-600 text-white'
+							: 'bg-slate-100 text-slate-400'}"
+					>
+						2
+					</span>
+					Isi
+				</span>
+			</div>
 		</div>
 
 		<section aria-label="Tulis" id="kirim" class="mb-5 scroll-mt-4">
@@ -346,144 +318,20 @@
 					Terkirim sebagai draft.
 				</p>
 			{/if}
-			{#if sentSoal}
-				<p class="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">
-					Soal terkirim sebagai draft.
-				</p>
-			{/if}
-			<div class="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-				<button
-					type="button"
-					onclick={() => {
-						kirimKind = 'tulisan';
-						step = 1;
-					}}
-					aria-pressed={kirimKind === 'tulisan'}
-					class="rounded-lg py-2 text-sm font-semibold transition-colors {kirimKind === 'tulisan'
-						? 'bg-white text-slate-800 shadow-sm'
-						: 'text-slate-500 hover:text-slate-700'}"
-				>
-					Tulisan
-				</button>
-				<button
-					type="button"
-					onclick={() => (kirimKind = 'soal')}
-					aria-pressed={kirimKind === 'soal'}
-					class="rounded-lg py-2 text-sm font-semibold transition-colors {kirimKind === 'soal'
-						? 'bg-white text-slate-800 shadow-sm'
-						: 'text-slate-500 hover:text-slate-700'}"
-				>
-					Soal
-				</button>
-			</div>
-
-			{#if kirimKind === 'soal'}
-				<form
-					onsubmit={submitSoal}
-					class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
-				>
-					{#if formErrorSoal}
-						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
-							{formErrorSoal}
-						</p>
-					{/if}
-					<div class="grid grid-cols-2 gap-4">
-						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-							Mapel
-							<select
-								bind:value={subjectId}
-								class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus:outline-none"
-							>
-								<option value={null}>Umum</option>
-								{#each subjects as subject (subject.id)}
-									<option value={subject.id}>{subject.name}</option>
-								{/each}
-							</select>
-						</label>
-						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-							Tingkat
-							<select
-								bind:value={difficulty}
-								class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus:outline-none"
-							>
-								<option>Mudah</option>
-								<option>Sedang</option>
-								<option>Sulit</option>
-							</select>
-						</label>
-					</div>
-					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-						Topik (opsional)
-						<input
-							type="text"
-							bind:value={topic}
-							maxlength={80}
-							placeholder="mis. Persamaan kuadrat"
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
-						/>
-					</label>
-					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-						Teks soal
-						<textarea
-							required
-							bind:value={text}
-							rows={3}
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none"
-						></textarea>
-					</label>
-					<fieldset class="flex flex-col gap-2">
-						<legend class="text-sm font-medium text-slate-700">
-							Pilihan jawaban (centang yang benar)
-						</legend>
-						{#each [0, 1, 2, 3] as i (i)}
-							<label class="flex items-center gap-2">
-								<input
-									type="radio"
-									name="correct"
-									checked={correctIndex === i}
-									onchange={() => (correctIndex = i)}
-									aria-label="Tandai pilihan {i + 1} sebagai jawaban benar"
-									class="h-4 w-4 accent-primary-600"
-								/>
-								<input
-									type="text"
-									bind:value={options[i]}
-									placeholder="Pilihan {i + 1}"
-									aria-label="Pilihan jawaban {i + 1}"
-									class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
-								/>
-							</label>
-						{/each}
-					</fieldset>
-					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-						Pembahasan (opsional)
-						<textarea
-							bind:value={explanation}
-							rows={2}
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none"
-						></textarea>
-					</label>
-					<button
-						type="submit"
-						disabled={sendingSoal}
-						class="w-full rounded-xl bg-primary-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
-					>
-						{sendingSoal ? 'Mengirim...' : 'Kirim'}
-					</button>
-				</form>
-			{:else if step === 1}
+			{#if step === 1}
 				<div
-					class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+					class="flex flex-col gap-5 rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8"
 				>
 					<button
 						type="button"
 						onclick={() => coverInput?.click()}
-						class="flex min-h-32 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 hover:border-slate-300"
+						class="group flex min-h-32 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border-2 border-dashed border-primary-100 bg-slate-50 px-4 py-6 text-center transition hover:border-primary-200 hover:bg-primary-50/40"
 					>
 						{#if coverPreview}
 							<img src={coverPreview} alt="Pratinjau sampul" class="max-h-48 w-full object-cover" />
 						{:else}
-							<span class="p-6 text-center text-xs text-slate-400"
+							<span
+								class="text-xs font-medium text-slate-400 transition group-hover:text-primary-600"
 								>+ Sampul (opsional, maks 2MB)</span
 							>
 						{/if}
@@ -496,28 +344,6 @@
 						onchange={onCoverPicked}
 						aria-label="Pilih gambar sampul"
 					/>
-					<div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-						<button
-							type="button"
-							onclick={() => (type = 'article')}
-							aria-pressed={type === 'article'}
-							class="rounded-lg py-2 text-sm font-semibold transition-colors {type === 'article'
-								? 'bg-white text-slate-800 shadow-sm'
-								: 'text-slate-500 hover:text-slate-700'}"
-						>
-							Artikel
-						</button>
-						<button
-							type="button"
-							onclick={() => (type = 'learning')}
-							aria-pressed={type === 'learning'}
-							class="rounded-lg py-2 text-sm font-semibold transition-colors {type === 'learning'
-								? 'bg-white text-slate-800 shadow-sm'
-								: 'text-slate-500 hover:text-slate-700'}"
-						>
-							Materi
-						</button>
-					</div>
 					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
 						Judul
 						<input
@@ -526,68 +352,81 @@
 							maxlength={200}
 							bind:value={title}
 							placeholder="Judul tulisanmu"
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+							class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 						/>
 					</label>
-					<div class="grid grid-cols-2 gap-4">
-						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-							Mapel
+					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+						Mapel
+						<span class="relative block">
 							<select
 								bind:value={subjectId}
-								class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus:outline-none"
+								class="h-11 w-full cursor-pointer appearance-none rounded-xl border border-primary-100 bg-white pr-10 pl-4 text-sm text-slate-800 transition outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 							>
 								<option value={null}>Umum</option>
 								{#each subjects as subject (subject.id)}
 									<option value={subject.id}>{subject.name}</option>
 								{/each}
 							</select>
-						</label>
-						<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-							Ringkasan
-							<input
-								type="text"
-								bind:value={description}
-								maxlength={300}
-								placeholder="Satu kalimat (opsional)"
-								class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+							<ChevronDown
+								size={16}
+								aria-hidden="true"
+								class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-slate-500"
 							/>
-						</label>
-					</div>
-					<div>
-						<p class="mb-1.5 text-sm font-medium text-slate-700">Tag</p>
-						<div class="flex flex-wrap gap-2">
+						</span>
+					</label>
+					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+						Deskripsi singkat
+						<textarea
+							bind:value={description}
+							maxlength={300}
+							rows={3}
+							placeholder="Ceritakan singkat apa yang akan dibagikan..."
+							class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+						></textarea>
+					</label>
+					<fieldset class="flex flex-col gap-3">
+						<legend
+							class="flex w-full items-center justify-between text-sm font-medium text-slate-700"
+						>
+							<span>Tag</span>
+							{#if tagIds.length > 0}
+								<span class="text-xs font-normal text-slate-400">{tagIds.length} dipilih</span>
+							{/if}
+						</legend>
+						<div class="flex flex-wrap items-center gap-1.5">
 							{#each allTags as tag (tag.id)}
 								<button
 									type="button"
 									onclick={() => toggleTag(tag.id)}
 									aria-pressed={tagIds.includes(tag.id)}
-									class="rounded-full border px-3 py-1 text-xs font-semibold {tagIds.includes(
+									class="rounded-full px-3 py-1 text-xs transition focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none {tagIds.includes(
 										tag.id
 									)
-										? 'border-primary-600 text-primary-700'
-										: 'border-slate-200 text-slate-500 hover:border-slate-300'}"
+										? 'bg-primary-600 font-medium text-white'
+										: 'bg-slate-100 text-slate-500 hover:bg-slate-200'}"
 								>
-									{tag.name}
+									#{tag.name}
 								</button>
 							{/each}
 						</div>
-						<div class="mt-2 flex gap-2">
+						<div class="flex gap-2">
 							<input
 								type="text"
 								bind:value={newTag}
 								maxlength={40}
 								placeholder="Tag baru…"
-								class="focus:border-primary-500 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+								aria-label="Tag baru"
+								class="h-11 min-w-0 flex-1 rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 							/>
 							<button
 								type="button"
 								onclick={addTag}
-								class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+								class="h-11 shrink-0 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
 							>
 								Tambah
 							</button>
 						</div>
-					</div>
+					</fieldset>
 					{#if formError}
 						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
 							{formError}
@@ -596,59 +435,16 @@
 					<button
 						type="button"
 						onclick={goStep2}
-						class="w-full rounded-xl bg-primary-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-700"
+						class="h-11 w-full rounded-xl bg-primary-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700"
 					>
 						Lanjut
 					</button>
 				</div>
 			{:else}
 				<div
-					class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+					class="flex flex-col gap-4 rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8"
 				>
-					<div class="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Format tulisan">
-						<button
-							type="button"
-							onclick={() => insertAtCursor('\n\n# ', 0)}
-							title="Judul"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50"
-							>H</button
-						>
-						<button
-							type="button"
-							onclick={() => insertAtCursor('**teks**', 2)}
-							title="Tebal"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50"
-							>B</button
-						>
-						<button
-							type="button"
-							onclick={() => insertAtCursor('*teks*', 1)}
-							title="Miring"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600 italic hover:bg-slate-50"
-							>I</button
-						>
-						<button
-							type="button"
-							onclick={() => insertAtCursor('\n\n> ', 0)}
-							title="Kutipan"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50"
-							>“ ”</button
-						>
-						<button
-							type="button"
-							onclick={() => insertAtCursor('\n\n- ', 0)}
-							title="Daftar"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50"
-							>• Daftar</button
-						>
-						<button
-							type="button"
-							onclick={() => imageInput?.click()}
-							title="Sisipkan gambar"
-							class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50"
-							>🖼</button
-						>
-					</div>
+					<EditorToolbar {editor} onUpload={() => imageInput?.click()} />
 					<input
 						bind:this={imageInput}
 						type="file"
@@ -657,35 +453,36 @@
 						onchange={onBodyImagePicked}
 						aria-label="Pilih gambar isi"
 					/>
-					<textarea
-						bind:this={bodyEl}
-						bind:value={bodyText}
-						rows={12}
-						placeholder="Tulis di sini…"
-						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 font-mono text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none"
-					></textarea>
+					<RichTextEditor
+						bind:content={bodyDoc}
+						bind:editor
+						placeholder="Mulai tulis artikelmu di sini..."
+					/>
 					{#if formError}
 						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
 							{formError}
 						</p>
 					{/if}
-					<div class="flex gap-2">
+					<div class="flex flex-col gap-2 sm:flex-row">
 						<button
 							type="button"
 							onclick={() => (step = 1)}
-							class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+							class="inline-flex h-11 items-center gap-2 self-start rounded-lg px-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none sm:self-auto"
 						>
-							← Kembali
+							<ArrowLeft size={16} aria-hidden="true" />Kembali ke detail
 						</button>
 						<button
 							type="button"
 							onclick={publish}
 							disabled={sending}
-							class="flex-1 rounded-xl bg-primary-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
+							class="h-11 flex-1 rounded-xl bg-primary-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
 						>
-							{sending ? 'Menerbitkan...' : 'Terbitkan'}
+							{sending ? 'Mengirim...' : 'Kirim kontribusi'}
 						</button>
 					</div>
+					<p class="text-xs leading-5 text-slate-400">
+						Terkirim sebagai draft dan masuk antrean review.
+					</p>
 				</div>
 			{/if}
 		</section>

@@ -136,7 +136,7 @@
 						bind:value={email}
 						placeholder="nama@email.com"
 						autocomplete="email"
-						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 					/>
 				</label>
 				{#if mode !== 'lupa'}
@@ -149,7 +149,7 @@
 							bind:value={password}
 							placeholder="Minimal 6 karakter"
 							autocomplete={mode === 'masuk' ? 'current-password' : 'new-password'}
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 						/>
 					</label>
 				{/if}

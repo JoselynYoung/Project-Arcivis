@@ -57,7 +57,7 @@
 <div class="flex min-h-screen w-full max-w-full">
 	<!-- Desktop Sidebar -->
 	<nav
-		class="sticky top-0 z-20 hidden h-screen flex-col rounded-r-2xl border-r border-primary-100/60 bg-white/40 py-4 text-slate-700 shadow-sm backdrop-blur-md transition-all duration-300 md:flex {sideBar
+		class="sticky top-0 z-20 hidden h-screen flex-col rounded-r-2xl border-r border-primary-100/60 bg-white/40 py-4 text-slate-700 shadow-sm backdrop-blur-md transition-[width] duration-300 md:flex {sideBar
 			? 'w-64 px-4'
 			: 'w-20 px-3'}"
 		aria-label="Navigasi utama"
@@ -83,7 +83,7 @@
 				{@const active = isRouteActive(item.href)}
 				<a
 					href={resolve(item.href)}
-					class="flex cursor-pointer items-center gap-3 rounded-xl font-medium transition-all {sideBar
+					class="flex cursor-pointer items-center gap-3 rounded-xl font-medium transition-colors {sideBar
 						? 'w-full justify-start p-2.5'
 						: 'mx-auto h-12 w-12 justify-center'} {active
 						? 'bg-linear-to-br from-primary-800 to-primary-700 text-white shadow-xs'
@@ -104,7 +104,7 @@
 				{@const active = isRouteActive(href)}
 				<a
 					href={resolve(href)}
-					class="flex cursor-pointer items-center gap-3 rounded-xl font-medium transition-all {sideBar
+					class="flex cursor-pointer items-center gap-3 rounded-xl font-medium transition-colors {sideBar
 						? 'w-full justify-start p-2.5'
 						: 'mx-auto h-12 w-12 justify-center'} {active
 						? 'bg-linear-to-br from-primary-800 to-primary-700 text-white shadow-xs'

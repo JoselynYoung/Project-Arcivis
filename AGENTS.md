@@ -17,15 +17,17 @@ Before starting, ask the user when antislop applies: during the work, or after i
 
 ## Start here
 
-> Agent support files (multi-task plans, local skills) live in the gitignored `agents/` folder at the repo root. The decision log is `Docs/DECISIONS.md` (also untracked — never commit it).
+> Optional local agent support files may live outside this checkout and are not
+> part of the checked-in project documentation. The checked-in references are
+> under `Docs/`.
 
 This repo has six reference documents under `Docs/`. Read the relevant ones before starting a task; do not rely on memory from a previous session:
 
-- **`Docs/ROADMAP.md`** — current stage, what's in scope, what's deliberately deferred, and hard rules. Source of truth for roadmap and architecture decisions.
-- **`Docs/ARCHITECTURE.md`** — folder structure, tech stack, routing conventions, and `resolve()` gotchas.
+- **`Docs/ROADMAP.md`** — project stages, scope, deferred work, and hard rules.
+- **`Docs/ARCHITECTURE.md`** — current folder structure, stack, routing, and import conventions.
 - **`Docs/DESIGN_GUIDELINES.md`** — color palette, typography, and component patterns.
 
-- **`Docs/SCHEMA.md`** — approved database structure and design decisions.
+- **`Docs/SCHEMA.md`** — migration-backed database structure and design decisions.
 - **`Docs/CHANGELOG.md`** — release history.
 - **`Docs/BACKLOG.md`** — unscheduled ideas. Do not implement backlog items unless the project owner explicitly requests them.
 
@@ -33,7 +35,7 @@ This file (`AGENTS.md`) doesn't repeat their content. It only covers things spec
 
 ## Repo basics
 
-SvelteKit 2 + Svelte 5 (runes mode) + TypeScript + Tailwind CSS v4. Supabase backend (see `Docs/SCHEMA.md`); mock data remains only for Home banners/posters/calendar. Content language is Indonesian.
+SvelteKit 3 + Svelte 5 (Runes) + TypeScript + Tailwind CSS v4. Supabase backend (see `Docs/SCHEMA.md`); the Home still uses local presentation data for banners/posters while primary content data is read from Supabase. Product UI copy is Indonesian.
 
 ### Commands
 

@@ -4,11 +4,20 @@ All notable changes to Arcivis are documented in this file. Format follows [Keep
 
 ---
 
-## [Unreleased]
+    ## [Unreleased]
+
+    ### Added
+
+    - Perbaiki validator `0033` (node teks ber-mark lolos) dan `0034` (variabel `value` di `validate_editor_marks` diganti `attr_value` — bentrok nama kolom "column reference value is ambiguous"); `normalizeDoc` juga membersihkan kunci asing di klien.
+    - Catatan review per bagian (`review_notes`, migrasi `0035`): moderator boleh menyertakan pesan opsional + kutipan bagian saat revisi/tolak; riwayat tampil di dialog kiriman untuk penulis dan moderator.
+    - Dialog kiriman: isi lengkap tampil + scroll penuh dialog; `normalizeDoc` angkat anak blockquote non-paragraf jadi sibling (heading/list utuh, "Invalid child inside blockquote" hilang).
+    - Ajukan ulang + hapus kiriman: penulis bisa `Ajukan lagi` dari status revisi dan `Hapus` permanen (draft/revisi/ditolak, konfirmasi dulu) di dialog antrean dan profil; `submitForReview` terima draft + revisi, `deleteOwnContent` ikut RLS.
+    - Fase 1 bank soal Pahamify-mini (migrasi `0036`): stimulus rich-Tiptap + KaTeX, 5 opsi A–E dengan kunci geser-aman, pembahasan + alasan per pengecoh; matematika kembali hanya di jalur soal (`$…$` inline + tombol Σ, render KaTeX di baca); halaman `/contribute/soal` dibuka lagi; `sync-live.sql` mencakup `0035` + `0036`.
 
 ### Changed
 
 - Roles simplified to `guest` / `member` / `contributor` / `moderator` / `admin` (owner decision 2026-10-29): Reviewer and Verifier merged into Moderator. Requires migration `0025_roles_contributor_moderator.sql`: migrates old roles, promotes content authors to Contributor, restricts draft submission to Contributor and above. `/review` and verification now check Moderator; `/contribute` and bank submission require Contributor.
+- The contribution/review and community question-bank interfaces are now consolidated under `/contribute`; the legacy `/review` and `/bank` paths redirect there.
 
 ## [v0.7.0] — Stage 7: Community
 

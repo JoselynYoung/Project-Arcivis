@@ -93,7 +93,7 @@
 				oninput={handleInput}
 				placeholder={searchPlaceholder}
 				aria-label={searchPlaceholder}
-				class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-10 pl-10 text-sm shadow-sm transition-all focus:ring-2 focus:ring-primary-600 focus:outline-none"
+				class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-10 pl-10 text-sm shadow-sm transition-[border-color,box-shadow] focus:ring-2 focus:ring-primary-600 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 			/>
 			{#if searchQuery}
 				<button
@@ -114,7 +114,7 @@
 				onclick={() => (isSortDropdownOpen = !isSortDropdownOpen)}
 				aria-haspopup="listbox"
 				aria-expanded={isSortDropdownOpen}
-				class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-all hover:bg-slate-50 sm:w-auto sm:justify-start"
+				class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 sm:w-auto sm:justify-start"
 			>
 				<ArrowUpDown size={14} class="shrink-0 text-primary-600" />
 				<span class="truncate">
@@ -173,7 +173,7 @@
 					type="button"
 					onclick={() => handleFilterClick(option)}
 					aria-pressed={selectedFilter === option}
-					class="shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all {selectedFilter ===
+					class="shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors {selectedFilter ===
 					option
 						? 'border-primary-600 bg-primary-600 text-white shadow-sm'
 						: 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}"

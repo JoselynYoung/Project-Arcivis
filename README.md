@@ -1,42 +1,52 @@
-# sv
+# Arcivis MainApp
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+The main Arcivis web app for reading learning materials and articles, taking
+practice quizzes, and contributing or reviewing community content.
 
-## Creating a project
+## Stack
 
-If you're seeing this, you've probably already done this step. Congrats!
+- SvelteKit 3, Svelte 5, and TypeScript
+- Tailwind CSS v4
+- Supabase Auth, PostgREST, and Storage
+- Tiptap for rich content and KaTeX for math rendering
+
+## Setup
+
+Install dependencies and create a local environment file:
 
 ```sh
-# create a new project
-npx sv create my-app
+npm install
+cp .env.example .env.local
 ```
 
-To recreate this project with the same configuration:
+Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`.
 
-```sh
-# recreate this project
-npx sv@0.16.3 create --template minimal --types ts --add prettier eslint tailwindcss="plugins:typography,forms" --install npm .
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Start the development server:
 
 ```sh
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
-
-To create a production version of your app:
+## Checks
 
 ```sh
+npm run check
+npm run lint
+npm run test:unit
+npm run test:e2e
 npm run build
 ```
 
-You can preview the production build with `npm run preview`.
+## Project references
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- `AGENTS.md` — repository workflow and safety rules
+- `Docs/ROADMAP.md` — stages, scope, and deferred work
+- `Docs/ARCHITECTURE.md` — current routes, stack, and code structure
+- `Docs/SCHEMA.md` — migration-backed database structure
+- `Docs/CHANGELOG.md` — release history
+- `Docs/BACKLOG.md` — unscheduled ideas
+
+The review queue and community question workflow are under `/contribute`.
+`/review` and `/bank` are legacy paths that redirect there. The database also
+contains `threads` and `answers` tables, but the main app does not currently
+provide a UI for them.
