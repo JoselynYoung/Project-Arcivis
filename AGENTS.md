@@ -17,25 +17,26 @@ Before starting, ask the user when antislop applies: during the work, or after i
 
 ## Start here
 
-> Optional local agent support files may live outside this checkout and are not
-> part of the checked-in project documentation. The checked-in references are
-> under `Docs/`.
+> Workspace project documentation lives outside this checkout at
+> `../docs/mainApp/`. It is available in the full Arcivis workspace, not in a
+> standalone clone of this repo. Operational skills under `.agents/skills/`
+> remain workspace-local support files.
 
-This repo has six reference documents under `Docs/`. Read the relevant ones before starting a task; do not rely on memory from a previous session:
+This workspace has six MainApp reference documents under `../docs/mainApp/`. Read the relevant ones before starting a task; do not rely on memory from a previous session:
 
-- **`Docs/ROADMAP.md`** — project stages, scope, deferred work, and hard rules.
-- **`Docs/ARCHITECTURE.md`** — current folder structure, stack, routing, and import conventions.
-- **`Docs/DESIGN_GUIDELINES.md`** — color palette, typography, and component patterns.
+- **`../docs/mainApp/ROADMAP.md`** — project stages, scope, deferred work, and hard rules.
+- **`../docs/mainApp/ARCHITECTURE.md`** — current folder structure, stack, routing, and import conventions.
+- **`../docs/mainApp/DESIGN_GUIDELINES.md`** — color palette, typography, and component patterns.
 
-- **`Docs/SCHEMA.md`** — migration-backed database structure and design decisions.
-- **`Docs/CHANGELOG.md`** — release history.
-- **`Docs/BACKLOG.md`** — unscheduled ideas. Do not implement backlog items unless the project owner explicitly requests them.
+- **`../docs/mainApp/SCHEMA.md`** — migration-backed database structure and design decisions.
+- **`../docs/mainApp/CHANGELOG.md`** — release history.
+- **`../docs/mainApp/BACKLOG.md`** — unscheduled ideas. Do not implement backlog items unless the project owner explicitly requests them.
 
 This file (`AGENTS.md`) doesn't repeat their content. It only covers things specific to working as an agent in this repo. If something here seems to contradict one of those reference documents, they win — flag the mismatch instead of picking one silently.
 
 ## Repo basics
 
-SvelteKit 3 + Svelte 5 (Runes) + TypeScript + Tailwind CSS v4. Supabase backend (see `Docs/SCHEMA.md`); the Home still uses local presentation data for banners/posters while primary content data is read from Supabase. Product UI copy is Indonesian.
+SvelteKit 3 + Svelte 5 (Runes) + TypeScript + Tailwind CSS v4. Supabase backend (see `../docs/mainApp/SCHEMA.md`); the Home still uses local presentation data for banners/posters while primary content data is read from Supabase. Product UI copy is Indonesian.
 
 ### Commands
 
@@ -49,7 +50,7 @@ Don't commit unless asked. Keep new files formatted (`npx prettier --write <file
 ## Code style
 
 - Comments: English, short title-case (`// Nav Config`, `<!-- Desktop Sidebar -->`), not narrative sentences.
-- Variable/function names: currently mixed Indonesian/English on purpose — do not do a rename pass unless `Docs/ROADMAP.md` says Stage 3 renaming has started.
+- Variable/function names: currently mixed Indonesian/English on purpose — do not do a rename pass unless `../docs/mainApp/ROADMAP.md` says Stage 3 renaming has started.
 - Tailwind utility classes only — never pass a Tailwind class string into a `style="background-color: ..."` attribute; that's not valid CSS and has caused a real invisible-element bug before. Put it in `class` instead.
 
 ## Scope discipline
@@ -62,7 +63,7 @@ If a task turns up something outside its stated scope — a file that "could use
 
 ## Documentation
 
-All project documentation (`Docs/ROADMAP.md`, `Docs/ARCHITECTURE.md`, `Docs/DESIGN_GUIDELINES.md`, `AGENTS.md`, `Docs/SCHEMA.md`, `Docs/CHANGELOG.md`, and code comments) is written in English, regardless of what language earlier versions used. Exceptions:
+All project documentation (`../docs/mainApp/ROADMAP.md`, `../docs/mainApp/ARCHITECTURE.md`, `../docs/mainApp/DESIGN_GUIDELINES.md`, `AGENTS.md`, `../docs/mainApp/SCHEMA.md`, `../docs/mainApp/CHANGELOG.md`, and code comments) is written in English, regardless of what language earlier versions used. Exceptions:
 
 UI content/copy stays Indonesian (labels, button text, mock data strings) — that's a product decision, not a docs one.
 Indonesian domain/proper terms are kept as-is when quoted (e.g. subject.name values like "Matematika", route labels, field names copied verbatim from data) — don't translate identifiers or data values, just the surrounding documentation prose.
