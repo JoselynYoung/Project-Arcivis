@@ -53,3 +53,9 @@ The review queue and community question workflow are under `/contribute`.
 `/review` and `/bank` are legacy paths that redirect there. The database also
 contains `threads` and `answers` tables, but the main app does not currently
 provide a UI for them.
+
+## License
+
+Source code in this repository is licensed under
+[AGPL-3.0-or-later](LICENSE). Content licensing for contributions is documented
+in the workspace documentation site.
