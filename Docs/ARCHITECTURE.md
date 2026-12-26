@@ -1,92 +1,116 @@
-# Arcivis Project Architecture
+# Arcivis MainApp Architecture
 
-This document defines Arcivis's folder architecture, code conventions, and project structure for developers and AI coding assistants. For stage and roadmap status, see `Docs/ROADMAP.md`; this document is strictly a technical reference.
+This document describes the current `mainApp` implementation. For project
+scope and stage decisions, see `Docs/ROADMAP.md`; for the database contract,
+see `Docs/SCHEMA.md`.
 
 ---
 
 ## 1. Technology Stack
 
-- **Framework**: SvelteKit 2 with **Svelte 5** (Runes).
+- **Framework**: SvelteKit 3 with Svelte 5 (Runes).
 - **Language**: TypeScript.
-- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`).
-- **Icons**: `@lucide/svelte`, not the deprecated `lucide-svelte` package.
-- **Path alias**: `#lib` → `./src/lib` (subpath import via `package.json` `imports`; SvelteKit 3 removed `$lib`).
+- **Styling**: Tailwind CSS v4 through `@tailwindcss/vite`.
+- **Icons**: `@lucide/svelte`.
+- **Backend**: Supabase Auth, PostgREST, and Storage through `@supabase/supabase-js`.
+- **Editor and math**: Tiptap 3 and KaTeX.
+- **Shared import alias**: `#lib` maps to `src/lib` in `package.json` and
+  `tsconfig.json`.
 
-## 2. Directory Structure (official; do not deviate without approval)
+Internal links use `resolve()` from `$app/paths`, including links to dynamic
+routes.
+
+## 2. Directory Structure
 
 ```text
 src/
-├── app.d.ts
-├── app.html
 ├── lib/
-│   ├── components/       # Reusable UI. Currently: PracticeQuizSession.svelte
-│   ├── constants/        # routes.ts, navigation.ts
-│   ├── mocks/            # Mock data: home.ts, practice.ts, learning.ts, articles.ts
-│   ├── types/            # practice.ts (Learning/Article types remain inline in their mocks)
-│   ├── icons/
-│   ├── utils/            # Helpers and shared cross-page state (quizGeneratorState.svelte.ts)
-│   └── services/         # Supabase services introduced in Stage 5
+│   ├── assets/             # App assets, including the favicon
+│   ├── components/         # Shared UI, editor, content, and quiz components
+│   ├── constants/          # Navigation, routes, and presentation constants
+│   ├── mocks/              # Home presentation data
+│   ├── services/           # Supabase access and document normalization
+│   ├── types/              # Application and generated database types
+│   └── utils/              # View-session and quiz-generator state
 └── routes/
-    ├── +layout.svelte    # Sidebar and mobile navigation
-    ├── layout.css        # Tailwind v4 import and @theme color palette
-    ├── +page.svelte      # Home ('/')
-    ├── articles/
-    │   ├── +page.svelte
-    │   └── [id]/
-    │       ├── +page.svelte
-    │       └── read/+page.svelte
-    ├── learning/
-    │   ├── +page.svelte
-    │   └── [id]/
-    │       ├── +page.svelte
-    │       └── read/+page.svelte
-    ├── practice/
-    │   ├── +page.svelte           # Collection: curated packages and Quiz Generator card
-    │   ├── [id]/
-    │   │   ├── +page.svelte       # Package detail (Content)
-    │   │   └── quiz/+page.svelte  # Quiz session (curated package)
-    │   └── quiz-generator/
-    │       ├── +page.svelte       # Setup (Interaction Tool, not Content)
-    │       └── session/+page.svelte
-    ├── profile/+page.svelte       # Includes the contribution-history tab ("Community" function)
-    ├── settings/+page.svelte
-    └── statistics/+page.svelte
+    ├── +layout.svelte
+    ├── +page.svelte        # Home
+    ├── articles/           # Collection → detail → read
+    ├── bank/+page.ts       # Permanent redirect to /contribute
+    ├── contribute/         # Contribution, review, and question workflows
+    ├── dev/                # Development-only auth/RLS/storage probes
+    ├── learning/           # Collection → detail → read
+    ├── login/              # Sign-in and password reset
+    ├── practice/           # Packages, quizzes, and Quiz Generator
+    ├── profile/
+    ├── review/+page.ts     # Permanent redirect to /contribute
+    ├── settings/
+    └── statistics/
 ```
 
-There is no `stores/`, `features/`, `repositories/`, `hooks/`, or `assets/`; these belong to the retired structure. `library/` does not exist and is out of scope because its function is covered by Articles and Learning.
+The current contribution routes are:
+
+- `/contribute` — contribution lists and role-gated review tools.
+- `/contribute/new` — article or learning-material composer.
+- `/contribute/[id]` — the author's contribution editor.
+- `/contribute/soal` — community question submission.
+
+`/bank` and `/review` redirect to `/contribute`; they are not independent
+interfaces. The main app has database tables for community threads and answers,
+but no thread or answer routes/services in the current `src` tree. Do not
+describe those tables as an implemented main-app discussion UI.
+
+Development probes under `/dev` return 404 outside development builds.
 
 ## 3. Routing Conventions
 
-Pattern: `/{module}` (collection) → `/{module}/[id]` (detail) → `/{module}/[id]/{action}` (action). Example: `/learning/[id]/read`.
+Learning and Articles follow:
 
-**Practice contains two different flows under one module:**
+```text
+/{module} → /{module}/[id] → /{module}/[id]/read
+```
 
-- `PracticePackage` = Content and follows the full pattern: `/practice` → `/practice/[id]` (detail, "Mulai Kerjakan" button) → `/practice/[id]/quiz`.
-- **Quiz Generator** = an Interaction Tool, not Content: `/practice/quiz-generator` (setup) → `/practice/quiz-generator/session`. Do not force it into the collection → detail → action pattern.
+Curated Practice packages follow:
 
-Dynamic segments are always lowercase (`[id]`).
+```text
+/practice → /practice/[ID] → /practice/[ID]/quiz
+```
 
-**`resolve()` is required** for all internal navigation (from `$app/paths`):
+The existing Practice route directory is spelled `[ID]` in the filesystem;
+new dynamic route folders should use lowercase `[id]`. The Quiz Generator is a
+tool, not Content, and follows `/practice/quiz-generator` →
+`/practice/quiz-generator/session`.
 
-- Raw string `href`/`goto()` fails lint (`svelte/no-navigation-without-resolve`).
-- `resolve()` requires a literal route pattern plus a `params` object, not a string produced by `$derived`. For dynamic links, use `resolve('/practice/[id]', { id: String(pkg.id) })` inline in the template.
-
-**Shared quiz engine**: `src/lib/components/PracticeQuizSession.svelte` (props: `questions`, `title`, `description`, `difficulty?`, `backRoute`, `backParams?`, `backLabel`, `onComplete?`), used by `/practice/[id]/quiz` and the generator session. This is one engine for one interaction type, not a cross-module UI abstraction deferred to Stage 3.
+Use route-pattern literals with `resolve()` for internal navigation. For
+dynamic links, provide the matching `params` object inline.
 
 ## 4. Data and State
 
-- `constants/routes.ts`: `ROUTES` object (lowercase keys) plus per-module helper functions (`getLearningDetailRoute`, and so on).
-- `constants/navigation.ts`: sidebar menu structure (label, icon, route).
-- `types/practice.ts`: Practice interfaces (questions, quizzes, results, and `PracticePackage` with `subject`/`difficulty`/`topics[]`/`author`/`isVerified`).
-- Quiz Generator config: `utils/quizGeneratorState.svelte.ts` uses module-level `$state`, passed from page to page rather than URL query parameters to avoid `resolve()` literal-pattern constraints.
-- If Contribution UI is built: persist to `localStorage['arcivis:contributions']`. This is an intentional exception for that feature only, not a general pattern.
+- `src/lib/services/` contains the Supabase client and service modules for
+  authentication, subjects, schedules, learning, articles, practice,
+  questions, attempts, bookmarks, profiles, author names, contributions,
+  review notes, revisions, comments, reports, and the community question bank.
+- `src/lib/types/database.types.ts` contains the typed Supabase table contract.
+  It currently does not declare every table present in migrations; see
+  `Docs/SCHEMA.md` for the migration-backed schema and the known mismatch.
+- `src/lib/mocks/home.ts` supplies remaining Home presentation data. Main
+  learning, article, practice, profile, and community data is read from
+  Supabase.
+- `src/lib/utils/quizGeneratorState.svelte.ts` holds Quiz Generator setup state
+  between its setup and session routes.
+- The contribution composer keeps an editor backup in local storage under
+  `kontribusi-draft-backup`; this is feature-specific, not a general
+  persistence pattern.
 
 ## 5. AI Collaboration Conventions
 
-1. **New pages**: add a folder at `src/routes/<feature>/` with `+page.svelte`, then register it in `constants/routes.ts` and `constants/navigation.ts`.
-2. **Reusable components**: place them in `src/lib/components/` and import them through `$lib/components/...`. First determine whether the component is one engine reused repeatedly (allowed) or a similar UI pattern across modules (defer to Stage 3); see Hard Rule #2 in `Docs/ROADMAP.md`.
-3. **Svelte 5 Runes** are required: `$state`, `$derived`, `$props`, and `$effect`. Do not use `export let` or `$:`.
-4. **Styling**: use Tailwind utility classes. Avoid inline `style` for anything expressible with Tailwind. Passing a Tailwind class string into `style="background-color: ..."` is invalid CSS and has caused a real rendering bug.
-5. **Icons**: use `@lucide/svelte` and import icons individually.
-
-For the design system (colors, typography, and component patterns), see `Docs/DESIGN_GUIDELINES.md`. For stages, roadmap, and hard rules, see `Docs/ROADMAP.md`.
+1. Add pages under `src/routes/` and use the route conventions above.
+2. Put shared components in `src/lib/components/` and import them via
+   `#lib/components/...`.
+3. Use Svelte 5 Runes (`$state`, `$derived`, `$props`, and `$effect`); do not
+   use `export let` or legacy `$:` reactivity.
+4. Keep Supabase access in the existing service modules where practical.
+5. Use Tailwind utility classes and `@lucide/svelte`; follow
+   `Docs/DESIGN_GUIDELINES.md` for visual and accessibility rules.
+6. Available verification commands are `npm run check`, `npm run lint`,
+   `npm run test:unit`, `npm run test:e2e`, and `npm run build`.

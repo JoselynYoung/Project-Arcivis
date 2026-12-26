@@ -17,6 +17,7 @@ All notable changes to Arcivis are documented in this file. Format follows [Keep
 ### Changed
 
 - Roles simplified to `guest` / `member` / `contributor` / `moderator` / `admin` (owner decision 2026-10-29): Reviewer and Verifier merged into Moderator. Requires migration `0025_roles_contributor_moderator.sql`: migrates old roles, promotes content authors to Contributor, restricts draft submission to Contributor and above. `/review` and verification now check Moderator; `/contribute` and bank submission require Contributor.
+- The contribution/review and community question-bank interfaces are now consolidated under `/contribute`; the legacy `/review` and `/bank` paths redirect there.
 
 ## [v0.7.0] — Stage 7: Community
 

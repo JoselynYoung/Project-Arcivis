@@ -24,19 +24,22 @@ Vision, Mission, Core Philosophy, Domain Model, Content Model, User Roles, Publi
 
 **Module progress:**
 
-| Module     | Status                                                                                                                                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home       | ✅ Complete                                                                                                                                                                                                       |
-| Learning   | ✅ Complete (Collection → Detail → Read)                                                                                                                                                                          |
-| Articles   | ✅ Complete (Collection → Detail → Read)                                                                                                                                                                          |
-| Practice   | ✅ Complete (Collection→Detail→Action migration done; Quiz Generator as a separate tool done; `PracticeQuizSession` as a shared engine finalized)                                                                 |
-| Statistics | ✅ Present (static)                                                                                                                                                                                               |
-| Settings   | ✅ Present (dark mode toggle intentionally cosmetic, not functional)                                                                                                                                              |
-| Profile    | ✅ Present                                                                                                                                                                                                        |
-| Library    | ❌ **Out of scope** — its function is already covered by Article/Learning; no separate module needed                                                                                                              |
-| Community  | ✅ Complete — Stage 7 shipped discussion, reports, review queue, revisions, question bank, and activity feed. The Profile contribution-history tab (Bacaan/Latihan/Materi) remains the passive self-tracking part |
+| Module     | Status                                                                                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home       | ✅ Complete                                                                                                                                                                            |
+| Learning   | ✅ Complete (Collection → Detail → Read)                                                                                                                                               |
+| Articles   | ✅ Complete (Collection → Detail → Read)                                                                                                                                               |
+| Practice   | ✅ Complete (Collection→Detail→Action migration done; Quiz Generator as a separate tool done; `PracticeQuizSession` as a shared engine finalized)                                      |
+| Statistics | ✅ Started as static in Stage 2; now loads signed-in users' statistics from `attempts` (Stage 6)                                                                                       |
+| Settings   | ✅ Present (dark mode toggle intentionally cosmetic, not functional)                                                                                                                   |
+| Profile    | ✅ Present                                                                                                                                                                             |
+| Library    | ❌ **Out of scope** — its function is already covered by Article/Learning; no separate module needed                                                                                   |
+| Community  | ✅ Stage 7 shipped discussion, reports, review queue, revisions, question bank, and activity. Profile contribution tabs also support author actions such as resubmission and deletion. |
 
-Library was never in scope; Community shipped as full Stage 7 features plus the Profile contribution tab.
+Library was never in scope. Stage 7 shipped per-content comments and reports,
+content contribution/review workflows, revisions, the question bank, and the
+profile activity tab. The separate `threads` and `answers` tables are
+migration-backed but do not have a main-app UI or service.
 
 ### Key domain clarification for Stage 2
 
@@ -69,13 +72,13 @@ ERD, schema, relationships, and constraints. Carried out only after the UI was s
 
 **Result:**
 
-- Full schema documented in `Docs/SCHEMA.md`; entity-relationship diagram in `arcivis-erd.html`.
+- Initial schema documented in `Docs/SCHEMA.md`. No ERD file is currently present in this repository; `Docs/SCHEMA.md` reflects later migrations through `0036`.
 - Ten entities approved: `profiles`, `content`, `content_resources`, `subjects`, `tags` + `content_tags`, `bookmarks`, `questions`, `attempts`, `announcements`, `schedules`.
 - **Key decision**: a single unified `content` table represents Learning, Articles, and Practice, distinguished by a `type` field, consistent with the platform's one-content-model philosophy. Type-specific fields (e.g. question data) live in attached tables, not as extra nullable columns on `content`.
 - `content.type` is stored as free text, not a database enum, so new content categories can be added without a migration.
 - `content.subject_id` is nullable, to support content without a defined school subject (classified via `tags` instead).
 - `questions.difficulty` and `questions.topic` are included now (not deferred), since the Quiz Generator UI already exists and filters on both.
-- **Explicitly deferred, not part of this schema**: `collections`/`collection_items` (thematic curation for the homepage, e.g. future brand collaborations) and `organizations` (partner metadata). The Community-feature tables `comments`/`reviews`/`verifications`/`reports` shipped in Stage 7 with their UI. Rationale and revisit conditions are recorded in `Docs/SCHEMA.md` Section 5.
+- **Explicitly deferred, not part of this schema**: `collections`/`collection_items` (thematic curation for the homepage, e.g. future brand collaborations) and `organizations` (partner metadata). Later migrations added `comments`, `reports`, `revisions`, `question_bank`, `threads`, `answers`, and `review_notes`; there are no separate `reviews` or `verifications` tables. See `Docs/SCHEMA.md` Section 5.
 
 ## Stage 5 — Supabase Implementation ✅ Complete (v0.5.0)
 
@@ -92,12 +95,13 @@ Replace mock data with Supabase. The UI must not change — only the data source
 
 - Phases 0-3: subjects, schedules, Learning, Articles, Practice, Quiz Generator, attempts, view counts.
 - Phase 4: profile from `profiles` + contributions, bookmark persistence, anonymous-session notices.
-- Phase 5: Home cards and greeting from live data (banners, statistics, posters, calendar stay static).
+- Phase 5: Home learning/practice cards and greeting use live data. Home banners and posters remain local presentation data; the calendar uses real date math and Supabase schedules.
+- The `/statistics` page aggregates the signed-in user's `attempts` in the application service; there is no statistics table or RPC.
 - Security patch A: bookmark queries scoped per user, server-side quiz grading (`grade_answer`), column-locked answer keys, `/dev` routes dev-only.
 - Pending decisions: none — author survival (`0011`), profile bio + join date (v0.6.4), and `.env.example` (v0.6.4) are all resolved.
 - Minor audit findings cleared.
 
-## Stage 7 — Community Features ✅ Complete (v0.7.0, 2026-10-28)
+## Stage 7 — Community Features ✅ Complete (v0.7.0 release, 2026-10-28)
 
 **Goal:** let users participate, not just read — discuss, report, contribute, and get reviewed, with full history.
 
@@ -111,17 +115,44 @@ Replace mock data with Supabase. The UI must not change — only the data source
 - Fase 6 — Bank soal komunitas: separate `question_bank` pool with verified list (`/bank`) and contributor submission (subject, difficulty, options, key, explanation).
 - Fase 7 — Aktivitas: `Aktivitas` tab on profiles showing the signed-in user's own comments and reports, newest first.
 
-**Deferred to Stage 8:** wiring the question bank into the Quiz Generator as a pool source; a moderation dashboard for reports.
+Since the v0.7.0 release, the contribution composer gained a rich Tiptap body,
+cover and body-image uploads, tags, and draft backup. Question submission now
+supports a rich stimulus, five options, KaTeX, and per-option explanations
+(migration `0036`). Review and question-bank interfaces are consolidated at
+`/contribute`; `/review` and `/bank` now redirect there.
 
-## Stage 8 — UI-UX Improvement (not started)
+The database also has `threads` and `answers` tables (migrations `0023`–`0024`),
+but the main app has no route or service for them.
+
+**Still deferred:** using `question_bank` as a Quiz Generator source and a
+moderation screen for report triage.
+
+## Stage 8 — UI-UX Improvement (stage status not recorded)
 
 Smaller than Stage 7 by design: adjustments, additions, and changes to UI/UX only, no new backend modules.
 
-Initial queue (grows as requests come in): wiring the question bank into the Quiz Generator as a pool source; a moderation dashboard for reports triage; consistency pass on empty/loading/error states and responsive layouts.
+The repository contains post-v0.7.0 changes in the `Unreleased` changelog,
+including UI and database work. The documentation does not record their stage
+assignment or a Stage 8 closure decision. Do not treat the presence of
+implementation code as formal stage closure.
+
+Remaining queue: wiring the question bank into the Quiz Generator as a pool
+source; a moderation dashboard for report triage; consistency pass on
+empty/loading/error states and responsive layouts.
 
 ## Stage 9 — Enhancement (not started)
 
-Notifications, recommendations, improved search, analytics, performance optimization, SEO, offline support. Plus the hardening backlog from the technical audit: author-account deletion without content loss, tighter RLS (profiles/tags/content_tags visibility), and server-side attempts validation.
+Notifications, recommendations, improved search, analytics, performance optimization, SEO, and offline support.
+
+Remaining hardening work:
+
+- Account-deletion UI is not present. Database migrations `0011` and `0020`
+  already preserve verified content while deleting the user's drafts.
+- Migration `0019` limits profile reads and scopes `content_tags` visibility.
+  The `tags` table remains publicly readable; reassess that policy only if
+  private tag data or a concrete access-control requirement is introduced.
+- Validate attempt submissions server-side beyond the existing `grade_answer`
+  RPC, which grades individual answers without returning answer keys.
 
 ---
 
@@ -136,17 +167,17 @@ These apply throughout the project unless a specific stage explicitly overrides 
 3. **Do not touch files outside a task's stated scope.** If something outside scope seems fixable "while in there," stop and ask the project owner first — do not act on it. Out-of-scope changes have caused regressions that had to be reverted.
 4. **Official folder structure** (see `AGENTS.md` for technical detail):
    ```
-   src/lib/
-   ├── components/
-   ├── mocks/
-   ├── types/
-   ├── constants/
-   ├── icons/
-   ├── utils/
-   └── services/
+    src/lib/
+    ├── components/
+    ├── assets/
+    ├── mocks/
+    ├── types/
+    ├── constants/
+    ├── utils/
+    └── services/
    ```
    No `stores/`, `features/`, `repositories/`, or `hooks/` — that is the old structure and has been replaced.
-5. **Routing**: all routes are in English (`practice/`, `learning/`, `articles/`, `profile/`, `settings/`), following the pattern `/{module}` → `/{module}/[id]` → `/{module}/[id]/{action}`. (`library/` is not used — out of scope. Community discussion, report, review, and bank pages are standalone routes; the contribution-history tab still lives inside `profile/`.)
+5. **Routing**: routes use English names (`practice/`, `learning/`, `articles/`, `profile/`, `settings/`) and the `/{module}` → `/{module}/[id]` → `/{module}/[id]/{action}` pattern where it applies. (`library/` remains out of scope. Comments and reports are components on content details. The review queue and question-bank interface live under `/contribute`; `/review` and `/bank` redirect there. The contribution-history and activity tabs remain in `profile/`.)
 6. **Mock data does not need to be complete or fully realistic** — only enough to validate the UI. Do not spend significant effort filling in data that will be discarded during migration to Supabase, unless the project owner explicitly requests it.
 7. **Deliberate placeholders** (do not "fix" without being asked): the "Unduh PDF" button (`alert()`) and the dark mode toggle (cosmetic only).
 8. **`AGENTS.md`** may contain technical detail and implementation gotchas, but must not unilaterally decide new roadmap or architecture direction — decisions at that level must trace back to project-owner-approved instructions, recorded in this file.
@@ -159,8 +190,6 @@ These apply throughout the project unless a specific stage explicitly overrides 
 ## Open Items (undecided — do not assume)
 
 - Functional dark mode.
-- Making the Home calendar dynamic.
-- Cover image upload workflow for contributors (the `content.cover_image` field exists in the schema; the upload UI itself is not yet built).
 - Final domain name.
 - Cross-user RLS isolation (bookmarks, attempts) verified by policy design and code review, not by live fixture-data testing. Revisit if any data-leak symptom appears after Stage 6 goes live.
 
