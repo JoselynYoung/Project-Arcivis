@@ -39,15 +39,15 @@ npm run build
 
 ## Project references
 
-Workspace documentation lives in `../docs/mainApp/` and is not included in a
-standalone clone of this repo.
+Workspace documentation lives in `../Documentation Arcivis/mainApp/` and is not
+included in a standalone clone of this repo.
 
 - [AGENTS.md](AGENTS.md) — repository workflow and safety rules
-- [Roadmap](../docs/mainApp/ROADMAP.md) — stages, scope, and deferred work
-- [Architecture](../docs/mainApp/ARCHITECTURE.md) — current routes, stack, and code structure
-- [Schema](../docs/mainApp/SCHEMA.md) — migration-backed database structure
-- [Changelog](../docs/mainApp/CHANGELOG.md) — release history
-- [Backlog](../docs/mainApp/BACKLOG.md) — unscheduled ideas
+- [Roadmap](../Documentation%20Arcivis/mainApp/ROADMAP.md) — stages, scope, and deferred work
+- [Architecture](../Documentation%20Arcivis/mainApp/ARCHITECTURE.md) — current routes, stack, and code structure
+- [Schema](../Documentation%20Arcivis/mainApp/SCHEMA.md) — migration-backed database structure
+- [Changelog](../Documentation%20Arcivis/mainApp/CHANGELOG.md) — release history
+- [Backlog](../Documentation%20Arcivis/mainApp/BACKLOG.md) — unscheduled ideas
 
 The review queue and community question workflow are under `/contribute`.
 `/review` and `/bank` are legacy paths that redirect there. The database also
