@@ -28,7 +28,7 @@
 			<icon size={24}></icon>
 		</div>
 	{/if}
-	<h3 class="mb-1.5 text-base font-bold text-slate-800">{title}</h3>
+	<h2 class="mb-1.5 text-base font-bold text-slate-800">{title}</h2>
 	<p class="mb-5 text-sm text-slate-500">
 		{description}
 	</p>
@@ -36,7 +36,7 @@
 		<button
 			type="button"
 			onclick={onReset}
-			class="cursor-pointer rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-700"
+			class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>
 			{resetLabel}
 		</button>

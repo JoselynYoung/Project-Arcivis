@@ -5,7 +5,7 @@
 		$props();
 </script>
 
-<p class="mb-4 flex items-center gap-1.5 text-xs text-amber-600">
+<p class="mb-4 flex items-center gap-1.5 text-sm text-amber-700" role="status">
 	<Info size={13} />
 	{message}
 </p>

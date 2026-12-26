@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { Bookmark, BookOpen } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import type { Article } from '#lib/services/articles';
@@ -31,13 +32,7 @@
 	let authNotice = $state(false);
 
 	let { data }: { data: PageData } = $props();
-	let listArticles = $state<Article[]>([]);
-
-	$effect(() => {
-		if (listArticles.length === 0 && data.articles.length > 0) {
-			listArticles = data.articles;
-		}
-	});
+	let listArticles = $state<Article[]>(untrack(() => data.articles ?? []));
 
 	$effect(() => {
 		let cancelled = false;
@@ -103,7 +98,17 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Artikel · Arcivis</title>
+</svelte:head>
+
 <div class="box-border w-full max-w-full">
+	<div class="mb-3">
+		<h1 class="text-3xl leading-snug font-bold text-slate-800">Artikel</h1>
+		<p class="mt-1 text-sm text-slate-500">
+			Baca artikel tentang tips belajar, kampus, dan karier.
+		</p>
+	</div>
 	<FilterBar
 		searchPlaceholder="Cari artikel, topik, atau kategori..."
 		filterOptions={kategoriOptions}
@@ -142,7 +147,7 @@
 							<BookOpen size={28} class="opacity-40" />
 						</div>
 
-						<p class="mb-1 text-xs font-medium text-slate-400">{article.kategori}</p>
+						<p class="mb-1 text-xs font-medium text-slate-500">{article.kategori}</p>
 						<p class="line-clamp-2 text-sm leading-snug font-medium text-slate-800">
 							{article.judul}
 						</p>
@@ -150,7 +155,7 @@
 						<div class="mt-auto flex items-center justify-between pt-3 text-xs text-slate-500">
 							<span>{article.author}</span>
 							<span
-								class="font-semibold text-primary-700 opacity-0 transition-[opacity,translate] group-hover:translate-x-0.5 group-hover:opacity-100"
+								class="font-semibold text-primary-700 opacity-100 transition-[opacity,translate] md:opacity-0 md:group-hover:translate-x-0.5 md:group-hover:opacity-100"
 							>
 								Detail &rarr;
 							</span>
@@ -161,7 +166,7 @@
 						type="button"
 						onclick={() => toggleBookmark(article.id)}
 						aria-label={article.isBookmark ? 'Hapus bookmark' : 'Simpan bookmark'}
-						class="absolute top-5 right-5 z-10 rounded-lg bg-white/80 p-1.5 text-slate-400 shadow-sm transition-colors hover:bg-white hover:text-slate-600"
+						class="absolute top-5 right-5 z-10 rounded-lg bg-white/80 p-1.5 text-slate-400 shadow-sm transition-colors before:absolute before:-inset-2 before:content-[''] hover:bg-white hover:text-slate-600 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 					>
 						<Bookmark size={16} class={article.isBookmark ? 'fill-amber-400 text-amber-500' : ''} />
 					</button>

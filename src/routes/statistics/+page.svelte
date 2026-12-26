@@ -1,13 +1,5 @@
 <script lang="ts">
-	import {
-		ChevronRight,
-		BarChart3,
-		Clock3,
-		Medal,
-		ArrowUpRight,
-		LogIn,
-		BookOpen
-	} from '@lucide/svelte';
+	import { BarChart3, Clock3, Medal, LogIn, BookOpen } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { ROUTES } from '#lib/constants/routes';
 	import { getProfil } from '#lib/services/profile';
@@ -17,7 +9,7 @@
 	let stats = $state<MyStatistics | null>(null);
 	let signedIn: boolean | null = $state(null);
 
-	const barColors = ['bg-primary-600', 'bg-cyan-500', 'bg-emerald-500'];
+	const barColors = ['bg-primary-700', 'bg-cyan-700', 'bg-emerald-700'];
 
 	$effect(() => {
 		getProfil().then(({ data }) => {
@@ -37,21 +29,17 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Statistik · Arcivis</title>
+</svelte:head>
+
 <div class="space-y-8">
 	<div class="rounded-3xl border border-primary-100/70 bg-white/90 p-6 shadow-sm md:p-8">
-		<div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-			<div>
-				<p class="text-sm text-slate-500">Statistik Belajar</p>
-				<h1 class="text-3xl font-semibold text-slate-900">
-					Halo, {nama}! Ini ringkasan progressmu.
-				</h1>
-			</div>
-			<span
-				class="inline-flex items-center gap-2 rounded-3xl bg-primary-600 px-4 py-3 text-sm font-semibold text-white"
-			>
-				Lihat rincian
-				<ChevronRight size={18} />
-			</span>
+		<div>
+			<p class="text-sm text-slate-500">Statistik Belajar</p>
+			<h1 class="text-3xl font-semibold text-slate-900">
+				Halo, {nama}! Ini ringkasan progressmu.
+			</h1>
 		</div>
 
 		{#if signedIn === false}
@@ -62,7 +50,7 @@
 				</p>
 				<a
 					href={resolve(ROUTES.login)}
-					class="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+					class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					<LogIn size={16} /> Masuk
 				</a>
@@ -112,7 +100,7 @@
 				</p>
 				<a
 					href={resolve(ROUTES.practice)}
-					class="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+					class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					<BookOpen size={16} /> Mulai latihan
 				</a>
@@ -127,15 +115,9 @@
 			<div class="rounded-3xl border border-primary-100/70 bg-white/90 p-6 shadow-sm md:p-8">
 				<div class="mb-6 flex items-center justify-between gap-4">
 					<div>
-						<p class="text-sm tracking-[0.2em] text-slate-400 uppercase">Performa Visual</p>
+						<p class="text-sm text-slate-500">Performa Visual</p>
 						<h2 class="text-xl font-semibold text-slate-900">Performa Mapel</h2>
 					</div>
-					<span
-						class="inline-flex items-center gap-2 rounded-3xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
-					>
-						Ringkasan lengkap
-						<ArrowUpRight size={16} />
-					</span>
 				</div>
 
 				<div class="space-y-5">
@@ -158,7 +140,7 @@
 				</div>
 
 				<div class="mt-8 rounded-3xl border border-slate-200 bg-slate-50 p-5">
-					<p class="text-sm tracking-[0.2em] text-slate-400 uppercase">Tren Mingguan</p>
+					<p class="text-sm text-slate-500">Tren Mingguan</p>
 					<div class="mt-4 grid grid-cols-3 gap-3 text-center text-slate-600">
 						{#each stats.weekly.slice(0, 6) as day (day.day)}
 							<span class="rounded-3xl bg-white p-4 shadow-sm"
@@ -175,13 +157,9 @@
 				<div class="rounded-3xl border border-primary-100/70 bg-white/90 p-6 shadow-sm md:p-8">
 					<div class="mb-4 flex items-center justify-between gap-4">
 						<div>
-							<p class="text-sm tracking-[0.2em] text-slate-400 uppercase">Top Mapel</p>
+							<p class="text-sm text-slate-500">Top Mapel</p>
 							<h2 class="text-xl font-semibold text-slate-900">Kekuatan Belajarmu</h2>
 						</div>
-						<span class="inline-flex items-center gap-2 text-sm font-semibold text-primary-600">
-							Lainnya
-							<ChevronRight size={18} />
-						</span>
 					</div>
 					<div class="space-y-4">
 						{#each topSubjects as item, i (item.subject)}
@@ -207,7 +185,7 @@
 				<div class="rounded-3xl border border-primary-100/70 bg-white/90 p-6 shadow-sm md:p-8">
 					<div class="mb-4 flex items-center justify-between gap-4">
 						<div>
-							<p class="text-sm tracking-[0.2em] text-slate-400 uppercase">Aktivitas</p>
+							<p class="text-sm text-slate-500">Aktivitas</p>
 							<h2 class="text-xl font-semibold text-slate-900">Ringkasan minggu ini</h2>
 						</div>
 						<div

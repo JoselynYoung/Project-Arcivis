@@ -93,14 +93,14 @@
 				oninput={handleInput}
 				placeholder={searchPlaceholder}
 				aria-label={searchPlaceholder}
-				class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-10 pl-10 text-sm shadow-sm transition-[border-color,box-shadow] focus:ring-2 focus:ring-primary-600 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+				class="min-h-11 w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-12 pl-10 text-sm shadow-sm transition-[border-color,box-shadow] placeholder:text-slate-500 focus:ring-2 focus:ring-primary-600 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 			/>
 			{#if searchQuery}
 				<button
 					type="button"
 					onclick={clearSearch}
 					aria-label="Hapus pencarian"
-					class="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
+					class="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center text-slate-500 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					<X size={14} />
 				</button>
@@ -114,7 +114,7 @@
 				onclick={() => (isSortDropdownOpen = !isSortDropdownOpen)}
 				aria-haspopup="listbox"
 				aria-expanded={isSortDropdownOpen}
-				class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 sm:w-auto sm:justify-start"
+				class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none sm:w-auto sm:justify-start"
 			>
 				<ArrowUpDown size={14} class="shrink-0 text-primary-600" />
 				<span class="truncate">
@@ -141,7 +141,7 @@
 							role="option"
 							aria-selected={selectedSort === option.id}
 							onclick={() => handleSortSelect(option.id)}
-							class="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors {selectedSort ===
+							class="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none {selectedSort ===
 							option.id
 								? 'bg-primary-50 font-semibold text-primary-700'
 								: 'text-slate-600 hover:bg-slate-50'}"
@@ -164,7 +164,7 @@
 			role="group"
 			aria-label={filterLabel}
 		>
-			<span class="mr-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-400">
+			<span class="mr-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-500">
 				<Filter size={14} />
 				{filterLabel}:
 			</span>
@@ -173,7 +173,7 @@
 					type="button"
 					onclick={() => handleFilterClick(option)}
 					aria-pressed={selectedFilter === option}
-					class="shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors {selectedFilter ===
+					class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none {selectedFilter ===
 					option
 						? 'border-primary-600 bg-primary-600 text-white shadow-sm'
 						: 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}"

@@ -39,7 +39,7 @@
 	}
 
 	const inputClass =
-		'w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100';
+		'w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-100';
 </script>
 
 <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
@@ -50,7 +50,7 @@
 			onclick={insertMath}
 			title="Sisipkan rumus ($…$)"
 			aria-label="Sisipkan rumus"
-			class="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+			class="rounded-md p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
 		>
 			<Sigma size={14} aria-hidden="true" />
 		</button>

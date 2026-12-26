@@ -21,6 +21,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>{article?.judul ? `${article.judul} · ` : ''}Artikel · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-4xl pb-12">
 	{#if data.articlesError}
 		<div class="rounded-3xl border border-slate-200 bg-white p-12 text-center">

@@ -89,6 +89,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{content?.title ? `${content.title} · ` : ''}Edit Kontribusi · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-5xl pb-12">
 	{#if data.contentError}
 		<div class="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
@@ -110,7 +114,7 @@
 			</p>
 
 			{#if error}
-				<p class="mb-4 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
+				<p class="mb-4 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
 					{error}
 				</p>
 			{/if}
@@ -124,7 +128,7 @@
 						maxlength={200}
 						bind:value={title}
 						placeholder="Judul tulisanmu"
-						class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+						class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 					/>
 				</label>
 				<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
@@ -153,7 +157,7 @@
 						maxlength={300}
 						rows={3}
 						placeholder="Ceritakan singkat apa yang akan dibagikan..."
-						class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+						class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 					></textarea>
 				</label>
 				<div class="flex flex-col gap-1.5">

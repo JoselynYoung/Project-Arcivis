@@ -77,7 +77,7 @@
 					<div class="mb-1 flex items-center justify-between gap-2">
 						<p class="text-sm font-semibold text-slate-800">
 							{comment.authorName}
-							<span class="ml-2 font-normal text-slate-400">
+							<span class="ml-2 font-normal text-slate-500">
 								{dateFormatter.format(new Date(comment.createdAt))}
 							</span>
 						</p>
@@ -85,7 +85,7 @@
 							type="button"
 							onclick={() => remove(comment.id)}
 							aria-label="Hapus komentar"
-							class="shrink-0 text-xs text-slate-400 transition-colors hover:text-red-600"
+							class="shrink-0 text-xs text-slate-500 transition-colors hover:text-red-600"
 						>
 							Hapus
 						</button>
@@ -107,7 +107,7 @@
 			maxlength="2000"
 			placeholder="Tulis komentar..."
 			aria-label="Tulis komentar"
-			class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 shadow-inner placeholder:text-slate-400 focus:bg-white focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 shadow-inner placeholder:text-slate-500 focus:bg-white focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 		></textarea>
 		<button
 			type="button"

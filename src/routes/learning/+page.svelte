@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { Bookmark, BookOpen } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import type { LearningMaterial } from '#lib/services/learning';
@@ -34,13 +35,7 @@
 	let authNotice = $state(false);
 
 	let { data }: { data: PageData } = $props();
-	let listMateri = $state<LearningMaterial[]>([]);
-
-	$effect(() => {
-		if (listMateri.length === 0 && data.materials.length > 0) {
-			listMateri = data.materials;
-		}
-	});
+	let listMateri = $state<LearningMaterial[]>(untrack(() => data.materials ?? []));
 
 	$effect(() => {
 		let cancelled = false;
@@ -104,7 +99,15 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Materi · Arcivis</title>
+</svelte:head>
+
 <div class="box-border w-full max-w-full min-w-0">
+	<div class="mb-3">
+		<h1 class="text-3xl leading-snug font-bold text-slate-800">Materi</h1>
+		<p class="mt-1 text-sm text-slate-500">Temukan materi pelajaran untuk dibaca dan disimpan.</p>
+	</div>
 	<FilterBar
 		searchPlaceholder="Cari materi, topik, atau rumus..."
 		filterOptions={mapelOptions}
@@ -143,7 +146,7 @@
 							<BookOpen size={28} class="opacity-40" />
 						</div>
 
-						<p class="mb-1 line-clamp-1 text-xs font-medium text-slate-400">{item.mapel}</p>
+						<p class="mb-1 line-clamp-1 text-xs font-medium text-slate-500">{item.mapel}</p>
 						<p class="line-clamp-2 text-sm leading-snug font-medium text-slate-800 sm:text-base">
 							{item.judul}
 						</p>
@@ -151,7 +154,7 @@
 						<div class="mt-auto flex items-center justify-between pt-3 text-xs text-slate-500">
 							<span></span>
 							<span
-								class="font-semibold text-primary-700 opacity-0 transition-[opacity,translate] group-hover:translate-x-0.5 group-hover:opacity-100"
+								class="font-semibold text-primary-700 opacity-100 transition-[opacity,translate] md:opacity-0 md:group-hover:translate-x-0.5 md:group-hover:opacity-100"
 							>
 								Detail &rarr;
 							</span>
@@ -162,7 +165,7 @@
 						type="button"
 						onclick={() => toggleBookmark(item.id)}
 						aria-label={item.isBookmark ? 'Hapus bookmark' : 'Simpan bookmark'}
-						class="absolute top-5 right-5 z-10 rounded-lg bg-white/80 p-1.5 text-slate-400 shadow-sm transition-colors hover:bg-white hover:text-slate-600"
+						class="absolute top-5 right-5 z-10 rounded-lg bg-white/80 p-1.5 text-slate-400 shadow-sm transition-colors before:absolute before:-inset-2 before:content-[''] hover:bg-white hover:text-slate-600 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 					>
 						<Bookmark size={16} class={item.isBookmark ? 'fill-amber-400 text-amber-500' : ''} />
 					</button>

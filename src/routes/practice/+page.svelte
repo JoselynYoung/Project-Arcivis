@@ -92,7 +92,15 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Latihan · Arcivis</title>
+</svelte:head>
+
 <div class="box-border w-full max-w-full min-w-0">
+	<div class="mb-3">
+		<h1 class="text-3xl leading-snug font-bold text-slate-800">Latihan</h1>
+		<p class="mt-1 text-sm text-slate-500">Kerjakan paket latihan atau rakit latihan acak.</p>
+	</div>
 	<div class="mb-6 flex border-b border-slate-200" role="tablist" aria-label="Jenis latihan">
 		<button
 			type="button"
@@ -102,7 +110,7 @@
 			class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
 			'paket'
 				? 'border-primary-600 text-primary-700'
-				: 'border-transparent text-slate-400 hover:text-slate-600'}"
+				: 'border-transparent text-slate-500 hover:text-slate-700'}"
 		>
 			<BookOpen size={15} /> Paket Soal
 		</button>
@@ -114,7 +122,7 @@
 			class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
 			'buat'
 				? 'border-primary-600 text-primary-700'
-				: 'border-transparent text-slate-400 hover:text-slate-600'}"
+				: 'border-transparent text-slate-500 hover:text-slate-700'}"
 		>
 			<Zap size={15} /> Lab Soal
 		</button>
@@ -183,7 +191,7 @@
 								<BookOpen size={28} class="opacity-40" />
 							</div>
 
-							<p class="mb-1 text-xs font-medium text-slate-400">{pkg.subject}</p>
+							<p class="mb-1 text-xs font-medium text-slate-500">{pkg.subject}</p>
 							<p class="line-clamp-2 text-sm leading-snug font-medium text-slate-800 sm:text-base">
 								{pkg.title}
 							</p>
@@ -191,7 +199,7 @@
 							<div class="mt-auto flex items-center justify-between pt-3 text-xs text-slate-500">
 								<span>{pkg.questionCount} Soal</span>
 								<span
-									class="font-semibold text-primary-700 opacity-0 transition-[opacity,translate] group-hover:translate-x-0.5 group-hover:opacity-100"
+									class="font-semibold text-primary-700 opacity-100 transition-[opacity,translate] md:opacity-0 md:group-hover:translate-x-0.5 md:group-hover:opacity-100"
 								>
 									Detail &rarr;
 								</span>
@@ -202,7 +210,7 @@
 							type="button"
 							onclick={() => toggleBookmark(pkg.id)}
 							aria-label={pkg.isBookmark ? 'Hapus bookmark' : 'Simpan bookmark'}
-							class="absolute top-5 right-5 z-10 rounded-lg bg-white/80 p-1.5 text-slate-400 shadow-sm transition-colors hover:bg-white hover:text-slate-600"
+							class="absolute top-5 right-5 z-10 rounded-lg bg-white/80 p-1.5 text-slate-400 shadow-sm transition-colors before:absolute before:-inset-2 before:content-[''] hover:bg-white hover:text-slate-600 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 						>
 							<Bookmark size={16} class={pkg.isBookmark ? 'fill-amber-400 text-amber-500' : ''} />
 						</button>

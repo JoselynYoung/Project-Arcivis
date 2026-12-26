@@ -175,7 +175,7 @@
 				href={resolve(item.href)}
 				class="flex h-12 w-12 items-center justify-center rounded-full transition-colors {active
 					? 'bg-primary-50 text-primary-700'
-					: 'text-slate-400 hover:text-primary-600'}"
+					: 'text-slate-500 hover:text-primary-600'}"
 				aria-label={item.label}
 				aria-current={active ? 'page' : undefined}
 			>
@@ -187,7 +187,7 @@
 		<button
 			onclick={toggleMobileMenu}
 			type="button"
-			class="flex h-12 w-12 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-primary-600"
+			class="flex h-12 w-12 items-center justify-center rounded-full text-slate-500 transition-colors hover:text-primary-600"
 			aria-label={isMobileMenuOpen ? 'Tutup menu tambahan' : 'Buka menu tambahan'}
 			aria-expanded={isMobileMenuOpen}
 		>

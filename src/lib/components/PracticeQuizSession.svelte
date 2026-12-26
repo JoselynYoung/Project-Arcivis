@@ -140,13 +140,13 @@
 			<h1 class="text-xl font-bold text-slate-800">{title}</h1>
 			<p class="text-sm text-slate-500">{description}</p>
 			{#if difficulty}
-				<div class="mt-2 flex gap-4 text-xs text-slate-400">
+				<div class="mt-2 flex gap-4 text-xs text-slate-500">
 					<span>Kesulitan: {difficulty}</span>
 					<span>{questions.length} Soal</span>
 				</div>
 			{/if}
 			{#if isAnonymous}
-				<p class="mt-2 flex items-center gap-1.5 text-xs text-amber-600">
+				<p class="mt-2 flex items-center gap-1.5 text-xs text-amber-700">
 					<Info size={13} /> Masuk untuk menyimpan hasil.
 				</p>
 			{/if}
@@ -215,7 +215,7 @@
 					<p class="mb-1 text-xs font-semibold text-slate-500">Pembahasan</p>
 					<p class="text-sm text-slate-600">{grade?.explanation ?? ''}</p>
 					{#if wasCorrect}
-						<p class="mt-2 text-sm font-medium text-emerald-600">Jawaban kamu benar! ✅</p>
+						<p class="mt-2 text-sm font-medium text-emerald-700">Jawaban kamu benar! ✅</p>
 					{:else}
 						<p class="mt-2 text-sm font-medium text-red-600">Jawaban kamu salah ❌</p>
 					{/if}
@@ -235,7 +235,7 @@
 				{#if gradeError}
 					<p class="mt-2 text-center text-xs text-red-600" role="alert">{gradeError}</p>
 				{:else if selectedAnswer === null}
-					<p id="submit-hint" class="mt-2 text-center text-xs text-slate-400">
+					<p id="submit-hint" class="mt-2 text-center text-xs text-slate-500">
 						Pilih jawaban terlebih dahulu
 					</p>
 				{/if}
@@ -258,7 +258,7 @@
 			<p class="mb-6 text-sm text-slate-500">Jawaban benar</p>
 
 			{#if isAnonymous}
-				<p class="mb-6 flex items-center justify-center gap-1.5 text-xs text-amber-600">
+				<p class="mb-6 flex items-center justify-center gap-1.5 text-xs text-amber-700">
 					<Info size={13} /> Hasil tidak tersimpan. Masuk untuk menyimpan skor latihan.
 				</p>
 			{/if}
