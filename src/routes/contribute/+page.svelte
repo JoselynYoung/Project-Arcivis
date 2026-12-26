@@ -11,7 +11,7 @@
 		Layers,
 		ChevronRight
 	} from '@lucide/svelte';
-	import AuthNotice from '#lib/components/AuthNotice.svelte';
+	import { ROUTES } from '#lib/constants/routes';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import FilterBar from '#lib/components/FilterBar.svelte';
 	import ContentBody from '#lib/components/ContentBody.svelte';
@@ -317,12 +317,49 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Kontribusi · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-5xl pb-24">
+	<div class="mb-6">
+		<h1 class="text-3xl leading-snug font-bold text-slate-800">Kontribusi</h1>
+		<p class="mt-1 text-sm text-slate-500">
+			Kirim soal, artikel, dan materi untuk komunitas Arcivis.
+		</p>
+	</div>
+
 	{#if signedIn === null}
-		<p class="py-8 text-sm text-slate-500">Memuat...</p>
+		<div
+			class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+			role="status"
+			aria-live="polite"
+		>
+			<p class="text-sm font-medium text-slate-700">Memuat data kontribusi...</p>
+			<div class="mt-4 space-y-3" aria-hidden="true">
+				<div class="h-4 w-1/3 animate-pulse rounded bg-slate-100"></div>
+				<div class="h-10 w-full animate-pulse rounded-lg bg-slate-100"></div>
+				<div class="h-24 w-full animate-pulse rounded-xl bg-slate-100"></div>
+			</div>
+		</div>
 	{:else if !signedIn}
-		<div class="py-8">
-			<AuthNotice message="Masuk untuk berkontribusi." />
+		<div class="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
+			<div
+				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-primary-600"
+				aria-hidden="true"
+			>
+				<PenLine size={24} />
+			</div>
+			<h2 class="mb-1.5 text-base font-bold text-slate-800">Masuk untuk berkontribusi</h2>
+			<p class="mx-auto mb-5 max-w-md text-sm text-slate-500">
+				Setelah masuk, kamu bisa mengirim soal, menulis artikel, dan memantau status kirimanmu.
+			</p>
+			<a
+				href={resolve(ROUTES.login)}
+				class="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none active:bg-primary-800"
+			>
+				Masuk
+			</a>
 		</div>
 	{:else}
 		<div class="mb-5 flex items-start gap-2 sm:gap-3">
@@ -417,7 +454,7 @@
 						class="inline-flex shrink-0 items-center gap-1.5 rounded-t-lg border-b-2 px-2.5 py-2.5 text-[11px] font-semibold transition sm:gap-2 sm:px-3 sm:text-[13px] {activeTab ===
 						'soal'
 							? 'border-primary-600 text-slate-800'
-							: 'border-transparent text-slate-400 hover:bg-slate-50 hover:text-slate-600'}"
+							: 'border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-700'}"
 					>
 						<CircleHelp size={14} class="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />Bank soal
 						<span
@@ -433,7 +470,7 @@
 						class="inline-flex shrink-0 items-center gap-1.5 rounded-t-lg border-b-2 px-2.5 py-2.5 text-[11px] font-semibold transition sm:gap-2 sm:px-3 sm:text-[13px] {activeTab ===
 						'article'
 							? 'border-primary-600 text-slate-800'
-							: 'border-transparent text-slate-400 hover:bg-slate-50 hover:text-slate-600'}"
+							: 'border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-700'}"
 					>
 						<FileText size={14} class="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />Article
 						<span
@@ -449,7 +486,7 @@
 						class="inline-flex shrink-0 items-center gap-1.5 rounded-t-lg border-b-2 px-2.5 py-2.5 text-[11px] font-semibold transition sm:gap-2 sm:px-3 sm:text-[13px] {activeTab ===
 						'materi'
 							? 'border-primary-600 text-slate-800'
-							: 'border-transparent text-slate-400 hover:bg-slate-50 hover:text-slate-600'}"
+							: 'border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-700'}"
 					>
 						<Layers size={14} class="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />Materi
 						<span
@@ -485,7 +522,7 @@
 										</div>
 										<div class="min-w-0 flex-1">
 											<div class="flex flex-wrap items-center justify-between gap-2">
-												<p class="text-[11px] font-medium text-slate-400">
+												<p class="text-[11px] font-medium text-slate-500">
 													{question.subject} <span aria-hidden="true">·</span> Bank soal
 												</p>
 												<span
@@ -538,7 +575,7 @@
 										</div>
 										<div class="min-w-0 flex-1">
 											<div class="flex flex-wrap items-center justify-between gap-2">
-												<p class="text-[11px] font-medium text-slate-400">
+												<p class="text-[11px] font-medium text-slate-500">
 													{item.subject} <span aria-hidden="true">·</span> Article
 												</p>
 												<span
@@ -650,7 +687,7 @@
 										</div>
 										<div class="min-w-0 flex-1">
 											<div class="flex flex-wrap items-center justify-between gap-2">
-												<p class="text-[11px] font-medium text-slate-400">
+												<p class="text-[11px] font-medium text-slate-500">
 													{item.subject} <span aria-hidden="true">·</span> Materi
 												</p>
 												<span
@@ -767,7 +804,7 @@
 			{#if detailSoal}
 				<div class="flex items-start justify-between gap-4">
 					<div>
-						<p class="text-xs font-medium text-slate-400">
+						<p class="text-xs font-medium text-slate-500">
 							{detailSoal.subject} <span aria-hidden="true">·</span> Bank soal
 						</p>
 						<h2 id="submission-detail-title" class="mt-2 text-xl font-bold text-slate-800">
@@ -786,7 +823,7 @@
 							type="button"
 							aria-label="Tutup detail kiriman"
 							onclick={() => (detail = null)}
-							class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+							class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
 						>
 							<X size={17} />
 						</button>
@@ -841,7 +878,7 @@
 			{:else if detailTulisan}
 				<div class="flex items-start justify-between gap-4">
 					<div>
-						<p class="text-xs font-medium text-slate-400">
+						<p class="text-xs font-medium text-slate-500">
 							{detailTulisan.subject} <span aria-hidden="true">·</span>
 							{detailTulisan.type === 'learning' ? 'Materi' : 'Article'}
 						</p>
@@ -861,7 +898,7 @@
 							type="button"
 							aria-label="Tutup detail kiriman"
 							onclick={() => (detail = null)}
-							class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+							class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
 						>
 							<X size={17} />
 						</button>
@@ -887,17 +924,17 @@
 					aria-live="polite"
 				>
 					{#if detailBodyLoading}
-						<p class="py-4 text-center text-sm text-slate-400">Memuat isi...</p>
+						<p class="py-4 text-center text-sm text-slate-500">Memuat isi...</p>
 					{:else if detailBodyError}
-						<p class="py-4 text-center text-sm text-red-500" role="alert">{detailBodyError}</p>
+						<p class="py-4 text-center text-sm text-red-600" role="alert">{detailBodyError}</p>
 					{:else if detailBody}
 						<ContentBody body={detailBody.body} editorSchemaVersion={detailBody.schema} />
 					{:else}
-						<p class="py-4 text-center text-sm text-slate-400">Isi kosong.</p>
+						<p class="py-4 text-center text-sm text-slate-500">Isi kosong.</p>
 					{/if}
 				</div>
 				{#if reviewNotesError}
-					<p class="mt-2 text-xs text-red-500" role="alert">{reviewNotesError}</p>
+					<p class="mt-2 text-xs text-red-600" role="alert">{reviewNotesError}</p>
 				{:else if reviewNotes.length > 0}
 					<div class="mt-3 flex flex-col gap-2">
 						{#each reviewNotes as note (note.id)}
@@ -936,7 +973,7 @@
 								type="button"
 								disabled={actingId !== null}
 								onclick={() => resubmit(detailTulisan.id)}
-								class="text-[11px] font-semibold text-emerald-600 transition hover:text-emerald-700 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
+								class="text-[11px] font-semibold text-emerald-700 transition hover:text-emerald-800 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
 							>
 								{actingId === detailTulisan.id
 									? 'Mengirim...'
@@ -950,7 +987,7 @@
 								type="button"
 								disabled={actingId !== null}
 								onclick={() => removeMine(detailTulisan.id)}
-								class="text-[11px] font-semibold text-red-500 transition hover:text-red-600 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
+								class="text-[11px] font-semibold text-red-600 transition hover:text-red-700 focus:underline focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
 							>
 								Hapus
 							</button>
@@ -967,7 +1004,7 @@
 									bind:value={reviewQuote}
 									maxlength={2000}
 									placeholder="Salin kalimat/bagian yang bermasalah..."
-									class="focus:border-primary-500 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none placeholder:text-slate-400"
+									class="focus:border-primary-500 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none placeholder:text-slate-500"
 								/>
 							</label>
 							<label class="flex flex-col gap-1 text-xs font-medium text-slate-600">
@@ -977,7 +1014,7 @@
 									rows={2}
 									maxlength={2000}
 									placeholder="Jelaskan apa yang perlu diperbaiki..."
-									class="focus:border-primary-500 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs leading-5 text-slate-800 outline-none placeholder:text-slate-400"
+									class="focus:border-primary-500 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs leading-5 text-slate-800 outline-none placeholder:text-slate-500"
 								></textarea>
 							</label>
 						</div>
@@ -1014,14 +1051,16 @@
 	</div>
 {/if}
 
-<button
-	type="button"
-	onclick={() => (composerOpen = true)}
-	class="fixed right-4 bottom-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary-600 text-2xl font-bold text-white shadow-lg transition-transform hover:scale-105 sm:right-6 sm:bottom-6 md:hidden"
-	aria-label="Buat kontribusi baru"
->
-	+
-</button>
+{#if signedIn}
+	<button
+		type="button"
+		onclick={() => (composerOpen = true)}
+		class="fixed right-4 bottom-24 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary-600 text-2xl font-bold text-white shadow-lg transition-transform hover:scale-105 sm:right-6 sm:bottom-24 md:hidden"
+		aria-label="Buat kontribusi baru"
+	>
+		+
+	</button>
+{/if}
 
 {#if composerOpen}
 	<div
@@ -1051,7 +1090,7 @@
 					type="button"
 					aria-label="Tutup"
 					onclick={() => (composerOpen = false)}
-					class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+					class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
 				>
 					<X size={18} />
 				</button>
@@ -1075,7 +1114,7 @@
 						<span class="block text-xs text-slate-500">Stimulus, 5 opsi, kunci, dan pembahasan</span
 						>
 					</span>
-					<span class="text-slate-400 transition group-hover:translate-x-0.5">→</span>
+					<span class="text-slate-500 transition group-hover:translate-x-0.5">→</span>
 				</button>
 				<button
 					type="button"
@@ -1091,14 +1130,14 @@
 						<span class="block text-sm font-semibold text-slate-800">Buat articles</span>
 						<span class="block text-xs text-slate-500">Tulis artikel untuk komunitas</span>
 					</span>
-					<span class="text-slate-400 transition group-hover:translate-x-0.5">→</span>
+					<span class="text-slate-500 transition group-hover:translate-x-0.5">→</span>
 				</button>
 				<div
 					aria-disabled="true"
 					class="flex w-full cursor-not-allowed items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-3 text-left opacity-70"
 				>
 					<span
-						class="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
+						class="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500"
 					>
 						<Layers size={18} />
 					</span>

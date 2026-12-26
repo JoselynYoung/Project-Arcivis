@@ -43,7 +43,7 @@
 		aria-expanded={open}
 		class="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition-colors hover:bg-slate-50"
 	>
-		<Flag size={18} class={sent ? 'fill-amber-400 text-amber-500' : ''} />
+		<Flag size={18} class={sent ? 'fill-amber-400 text-amber-600' : ''} />
 	</button>
 
 	{#if open}

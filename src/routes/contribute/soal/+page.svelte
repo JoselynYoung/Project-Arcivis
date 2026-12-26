@@ -105,6 +105,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Buat Soal · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-3xl pb-24">
 	{#if signedIn === null}
 		<p class="py-8 text-sm text-slate-500">Memuat...</p>
@@ -135,7 +139,7 @@
 			</a>
 			<h1 class="mt-8 text-3xl font-semibold tracking-tight text-slate-900">Buat soal</h1>
 			<p class="mt-2 text-sm text-slate-500">
-				Stimulus, 5 opsi (A–E), kunci, dan pembahasan — ala bank soal. Rumus ditulis
+				Stimulus, 5 opsi (A–E), kunci, dan pembahasan, ala bank soal. Rumus ditulis
 				<code class="rounded bg-slate-100 px-1 font-mono text-xs">$…$</code>.
 			</p>
 		</div>
@@ -151,7 +155,7 @@
 				class="flex flex-col gap-5 rounded-3xl border border-primary-100 bg-white p-5 shadow-sm sm:p-8"
 			>
 				{#if formError}
-					<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
+					<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
 						{formError}
 					</p>
 				{/if}
@@ -201,7 +205,7 @@
 						bind:value={topic}
 						maxlength={80}
 						placeholder="mis. Persamaan kuadrat"
-						class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+						class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 					/>
 				</label>
 				<div class="flex flex-col gap-1.5">
@@ -245,7 +249,7 @@
 							</div>
 						</div>
 						<details class="ml-6 text-xs">
-							<summary class="cursor-pointer text-slate-400 transition hover:text-slate-600">
+							<summary class="cursor-pointer text-slate-500 transition hover:text-slate-700">
 								Kenapa {optionLetters[i]}
 								{i === correctIndex ? 'benar' : 'salah'}? (opsional)
 							</summary>

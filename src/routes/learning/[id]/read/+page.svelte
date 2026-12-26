@@ -57,6 +57,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{material?.judul ? `${material.judul} · ` : ''}Materi · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-3xl pb-16">
 	{#if data.learningError}
 		<div class="my-8 rounded-3xl border border-slate-200 bg-white p-12 text-center">
@@ -111,14 +115,14 @@
 					type="button"
 					onclick={toggleBookmark}
 					aria-label="Simpan ke Bookmark"
-					class="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition-colors hover:bg-slate-50"
+					class="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					<Bookmark size={16} class={isBookmarked ? 'fill-amber-400 text-amber-500' : ''} />
 				</button>
 				<button
 					type="button"
 					aria-label="Bagikan"
-					class="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition-colors hover:bg-slate-50"
+					class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					<Share2 size={16} />
 				</button>
@@ -161,7 +165,7 @@
 			>
 				<div class="text-sm text-slate-500">
 					{#if isCompleted}
-						<span class="inline-flex items-center gap-1.5 font-semibold text-emerald-600">
+						<span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
 							<CheckCircle2 size={18} /> Materi ini telah Anda selesaikan!
 						</span>
 					{:else}

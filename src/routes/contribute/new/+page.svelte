@@ -250,6 +250,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Buat Kontribusi · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-5xl pb-24">
 	{#if signedIn === null}
 		<p class="py-8 text-sm text-slate-500">Memuat...</p>
@@ -283,13 +287,13 @@
 			</h1>
 			<div aria-label="Tahapan kontribusi" class="mt-7 flex items-center gap-3 text-sm font-medium">
 				<span
-					class="inline-flex items-center gap-2 {step === 1 ? 'text-slate-800' : 'text-slate-400'}"
+					class="inline-flex items-center gap-2 {step === 1 ? 'text-slate-800' : 'text-slate-500'}"
 				>
 					<span
 						class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
 						1
 							? 'bg-primary-600 text-white'
-							: 'bg-slate-100 text-slate-400'}"
+							: 'bg-slate-100 text-slate-500'}"
 					>
 						1
 					</span>
@@ -297,13 +301,13 @@
 				</span>
 				<span class="h-px flex-1 bg-slate-200" aria-hidden="true"></span>
 				<span
-					class="inline-flex items-center gap-2 {step === 2 ? 'text-slate-800' : 'text-slate-400'}"
+					class="inline-flex items-center gap-2 {step === 2 ? 'text-slate-800' : 'text-slate-500'}"
 				>
 					<span
 						class="flex size-6 items-center justify-center rounded-full text-xs font-bold {step ===
 						2
 							? 'bg-primary-600 text-white'
-							: 'bg-slate-100 text-slate-400'}"
+							: 'bg-slate-100 text-slate-500'}"
 					>
 						2
 					</span>
@@ -331,7 +335,7 @@
 							<img src={coverPreview} alt="Pratinjau sampul" class="max-h-48 w-full object-cover" />
 						{:else}
 							<span
-								class="text-xs font-medium text-slate-400 transition group-hover:text-primary-600"
+								class="text-xs font-medium text-slate-500 transition group-hover:text-primary-600"
 								>+ Sampul (opsional, maks 2MB)</span
 							>
 						{/if}
@@ -352,7 +356,7 @@
 							maxlength={200}
 							bind:value={title}
 							placeholder="Judul tulisanmu"
-							class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+							class="h-11 w-full rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 						/>
 					</label>
 					<label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
@@ -381,7 +385,7 @@
 							maxlength={300}
 							rows={3}
 							placeholder="Ceritakan singkat apa yang akan dibagikan..."
-							class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+							class="w-full resize-y rounded-xl border border-primary-100 bg-white px-4 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 						></textarea>
 					</label>
 					<fieldset class="flex flex-col gap-3">
@@ -390,7 +394,7 @@
 						>
 							<span>Tag</span>
 							{#if tagIds.length > 0}
-								<span class="text-xs font-normal text-slate-400">{tagIds.length} dipilih</span>
+								<span class="text-xs font-normal text-slate-500">{tagIds.length} dipilih</span>
 							{/if}
 						</legend>
 						<div class="flex flex-wrap items-center gap-1.5">
@@ -416,7 +420,7 @@
 								maxlength={40}
 								placeholder="Tag baru…"
 								aria-label="Tag baru"
-								class="h-11 min-w-0 flex-1 rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+								class="h-11 min-w-0 flex-1 rounded-xl border border-primary-100 bg-white px-4 text-sm text-slate-800 transition outline-none placeholder:text-slate-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 							/>
 							<button
 								type="button"
@@ -428,7 +432,7 @@
 						</div>
 					</fieldset>
 					{#if formError}
-						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
+						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
 							{formError}
 						</p>
 					{/if}
@@ -459,7 +463,7 @@
 						placeholder="Mulai tulis artikelmu di sini..."
 					/>
 					{#if formError}
-						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600" role="alert">
+						<p class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
 							{formError}
 						</p>
 					{/if}
@@ -480,7 +484,7 @@
 							{sending ? 'Mengirim...' : 'Kirim kontribusi'}
 						</button>
 					</div>
-					<p class="text-xs leading-5 text-slate-400">
+					<p class="text-xs leading-5 text-slate-500">
 						Terkirim sebagai draft dan masuk antrean review.
 					</p>
 				</div>

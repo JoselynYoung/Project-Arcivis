@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChevronRight } from '@lucide/svelte';
+	import { ChevronRight, Pause, Play } from '@lucide/svelte';
 	import { fade } from 'svelte/transition';
 	import { banners, learningPoster, practicePoster, calendar } from '#lib/mocks/home';
 	import { resolve } from '$app/paths';
@@ -76,15 +76,34 @@
 		currentIndex = (currentIndex - 1 + banners.length) % banners.length;
 	}
 
+	let isPaused = $state(false);
+	let reduceMotion = $state(false);
+
 	$effect(() => {
+		const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const apply = () => {
+			reduceMotion = mq.matches;
+			if (mq.matches) isPaused = true;
+		};
+		apply();
+		mq.addEventListener('change', apply);
+		return () => mq.removeEventListener('change', apply);
+	});
+
+	$effect(() => {
+		if (isPaused) return;
 		const timer = setInterval(next, 4000);
 		return () => clearInterval(timer);
 	});
 </script>
 
+<svelte:head>
+	<title>Beranda · Arcivis</title>
+</svelte:head>
+
 <div class="mb-8 flex flex-col gap-2">
 	<h1 class="text-3xl leading-snug font-bold text-slate-800">
-		Halo, {userName}! 👋<br />
+		Halo, {userName}!<br />
 		Mau <span class="text-primary-600">belajar</span> apa hari ini?
 	</h1>
 	<p class="text-sm text-slate-500">
@@ -98,7 +117,7 @@
 		<div class="relative mb-10 h-48 w-full overflow-hidden rounded-2xl">
 			{#key currentIndex}
 				<div
-					transition:fade={{ duration: 400 }}
+					transition:fade={{ duration: reduceMotion ? 0 : 400 }}
 					class="absolute inset-0 flex flex-col justify-end p-6 text-white {banners[currentIndex]
 						.warna}"
 					aria-live="polite"
@@ -110,16 +129,20 @@
 				</div>
 			{/key}
 
-			<div class="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+			<div class="absolute bottom-1 left-1/2 z-10 flex -translate-x-1/2">
 				{#each banners as banner, i (banner.judul)}
 					<button
 						onclick={() => (currentIndex = i)}
 						type="button"
 						aria-label={`Pilih banner ${banner.judul}`}
-						class="h-1.5 rounded-full transition-colors {i === currentIndex
-							? 'w-4 bg-white'
-							: 'w-1.5 bg-white/50'}"
-					></button>
+						class="flex h-11 w-11 items-center justify-center focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-800 focus-visible:outline-none"
+					>
+						<span
+							class="h-1.5 rounded-full transition-colors {i === currentIndex
+								? 'w-4 bg-white'
+								: 'w-1.5 bg-white/70'}"
+						></span>
+					</button>
 				{/each}
 			</div>
 
@@ -127,7 +150,7 @@
 				onclick={prev}
 				type="button"
 				aria-label="Banner sebelumnya"
-				class="absolute top-1/2 left-2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
+				class="absolute top-1/2 left-2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-800 focus-visible:outline-none"
 			>
 				‹
 			</button>
@@ -136,9 +159,23 @@
 				onclick={next}
 				type="button"
 				aria-label="Banner berikutnya"
-				class="absolute top-1/2 right-2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
+				class="absolute top-1/2 right-2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-800 focus-visible:outline-none"
 			>
 				›
+			</button>
+
+			<button
+				onclick={() => (isPaused = !isPaused)}
+				type="button"
+				aria-label={isPaused ? 'Lanjutkan banner' : 'Jeda banner'}
+				aria-pressed={isPaused}
+				class="absolute top-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-800 focus-visible:outline-none"
+			>
+				{#if isPaused}
+					<Play size={16} aria-hidden="true" />
+				{:else}
+					<Pause size={16} aria-hidden="true" />
+				{/if}
 			</button>
 		</div>
 
@@ -165,7 +202,7 @@
 				<p class="text-sm text-slate-500">Masuk untuk melihat ringkasan belajarmu di sini.</p>
 				<a
 					href={resolve(ROUTES.login)}
-					class="mt-2 inline-block text-sm font-semibold text-primary-600 hover:text-primary-700"
+					class="mt-2 inline-flex min-h-11 items-center justify-center px-3 text-sm font-semibold text-primary-600 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					Masuk sekarang
 				</a>
@@ -178,7 +215,7 @@
 				<h2 class="text-lg font-bold text-slate-800">Materi Fresh</h2>
 				<a
 					href={resolve('/learning')}
-					class="text-primary-600 hover:text-primary-700"
+					class="flex h-11 w-11 items-center justify-center rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 					aria-label="Lihat semua materi"
 				>
 					<ChevronRight size={20} />
@@ -199,7 +236,7 @@
 				{#each recentLearning as card (card.id)}
 					<div class="w-40 shrink-0 rounded-xl border-2 border-cyan-100 bg-white p-3 shadow-sm">
 						<div class="mb-3 h-24 rounded-lg bg-cyan-50"></div>
-						<p class="mb-0.5 text-xs text-slate-400">{card.subject}</p>
+						<p class="mb-0.5 text-xs text-slate-500">{card.subject}</p>
 						<p class="text-sm leading-snug font-medium text-slate-800">{card.title}</p>
 					</div>
 				{/each}
@@ -212,7 +249,7 @@
 				<h2 class="text-lg font-bold text-slate-800">Paket Latihan Soal</h2>
 				<a
 					href={resolve('/practice')}
-					class="text-primary-600 hover:text-primary-700"
+					class="flex h-11 w-11 items-center justify-center rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 					aria-label="Lihat semua latihan soal"
 				>
 					<ChevronRight size={20} />
@@ -232,7 +269,7 @@
 				{#each recentPractice as card (card.id)}
 					<div class="w-40 shrink-0 rounded-xl border-2 border-emerald-100 bg-white p-3 shadow-sm">
 						<div class="mb-3 h-24 rounded-lg bg-emerald-50"></div>
-						<p class="mb-0.5 text-xs text-slate-400">{card.subject}</p>
+						<p class="mb-0.5 text-xs text-slate-500">{card.subject}</p>
 						<p class="text-sm leading-snug font-medium text-slate-800">{card.title}</p>
 					</div>
 				{/each}
@@ -251,20 +288,20 @@
 						type="button"
 						onclick={() => (monthOffset -= 1)}
 						aria-label="Bulan sebelumnya"
-						class="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100"
+						class="flex h-11 w-11 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 						>‹</button
 					>
 					<button
 						type="button"
 						onclick={() => (monthOffset += 1)}
 						aria-label="Bulan berikutnya"
-						class="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100"
+						class="flex h-11 w-11 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 						>›</button
 					>
 				</div>
 			</div>
 
-			<div class="mb-2 grid grid-cols-7 text-center text-xs text-slate-400">
+			<div class="mb-2 grid grid-cols-7 text-center text-xs text-slate-500">
 				{#each namaHari as hari (hari)}
 					<span>{hari}</span>
 				{/each}
@@ -300,11 +337,11 @@
 					<div class="flex items-center gap-3" role="listitem">
 						<span class="h-2 w-2 rounded-full {j.warna} shrink-0"></span>
 						<p class="text-sm text-slate-600">{j.label}</p>
-						<p class="ml-auto text-xs text-slate-400">{j.monthLabel} {j.tanggal}</p>
+						<p class="ml-auto text-xs text-slate-500">{j.monthLabel} {j.tanggal}</p>
 					</div>
 				{/each}
 				{#if data.scheduleError}
-					<p class="text-xs text-red-500">Jadwal tidak dapat dimuat.</p>
+					<p class="text-xs text-red-600">Jadwal tidak dapat dimuat.</p>
 				{/if}
 			</div>
 		</div>

@@ -78,6 +78,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Sesi Latihan Acak · Arcivis</title>
+</svelte:head>
+
 {#if loading}
 	<div class="mx-auto my-12 max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center">
 		<p class="text-sm text-slate-500">Menyiapkan soal...</p>

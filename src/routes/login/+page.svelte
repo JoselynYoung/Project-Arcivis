@@ -62,6 +62,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Masuk · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-md py-8">
 	<div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
 		{#if accountEmail}
@@ -98,7 +102,7 @@
 						message = '';
 					}}
 					aria-pressed={mode === 'masuk'}
-					class="flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold transition-colors {mode ===
+					class="flex min-h-11 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none {mode ===
 					'masuk'
 						? 'bg-white text-slate-800 shadow-sm'
 						: 'text-slate-500 hover:text-slate-700'}"
@@ -112,7 +116,7 @@
 						message = '';
 					}}
 					aria-pressed={mode === 'daftar'}
-					class="flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold transition-colors {mode ===
+					class="flex min-h-11 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none {mode ===
 					'daftar'
 						? 'bg-white text-slate-800 shadow-sm'
 						: 'text-slate-500 hover:text-slate-700'}"
@@ -136,7 +140,7 @@
 						bind:value={email}
 						placeholder="nama@email.com"
 						autocomplete="email"
-						class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+						class="focus:border-primary-500 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 					/>
 				</label>
 				{#if mode !== 'lupa'}
@@ -149,14 +153,14 @@
 							bind:value={password}
 							placeholder="Minimal 6 karakter"
 							autocomplete={mode === 'masuk' ? 'current-password' : 'new-password'}
-							class="focus:border-primary-500 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+							class="focus:border-primary-500 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 						/>
 					</label>
 				{/if}
 				<button
 					type="submit"
 					disabled={busy}
-					class="w-full rounded-xl bg-primary-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400"
+					class="w-full rounded-xl bg-primary-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:bg-slate-200 disabled:text-slate-400"
 				>
 					{busy
 						? 'Memproses...'
@@ -173,7 +177,7 @@
 							mode = 'lupa';
 							message = '';
 						}}
-						class="text-center text-sm font-medium text-primary-600 hover:text-primary-700"
+						class="inline-flex min-h-11 w-full items-center justify-center text-center text-sm font-medium text-primary-600 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 					>
 						Lupa kata sandi?
 					</button>
@@ -184,7 +188,7 @@
 							mode = 'masuk';
 							message = '';
 						}}
-						class="text-center text-sm font-medium text-primary-600 hover:text-primary-700"
+						class="inline-flex min-h-11 w-full items-center justify-center text-center text-sm font-medium text-primary-600 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 					>
 						Kembali masuk
 					</button>

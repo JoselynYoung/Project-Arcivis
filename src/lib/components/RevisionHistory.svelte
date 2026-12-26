@@ -43,7 +43,7 @@
 				{#each revisions as revision (revision.id)}
 					<div class="rounded-xl border border-slate-200 bg-white p-3 text-sm shadow-sm">
 						<p class="font-semibold text-slate-800">{revision.title}</p>
-						<p class="text-xs text-slate-400">
+						<p class="text-xs text-slate-500">
 							{revision.status} · {revision.editorName} ·
 							{dateFormatter.format(new Date(revision.createdAt))}
 						</p>

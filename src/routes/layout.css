@@ -5,7 +5,7 @@
 	--color-primary-50: #eff6ff;
 	--color-primary-100: #dbeafe;
 	--color-primary-200: #bfdbfe;
-	--color-primary-600: #1e7dd4;
+	--color-primary-600: #1a72c4;
 	--color-primary-700: #1565b3;
 	--color-primary-800: #0f4d8a;
 	--color-primary-900: #0c3d6e;
@@ -16,6 +16,32 @@
 
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+@layer base {
+	button:not(:disabled),
+	[role='button'],
+	[role='switch'],
+	summary,
+	a[href] {
+		cursor: pointer;
+	}
+
+	button:disabled,
+	[aria-disabled='true'] {
+		cursor: not-allowed;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
 
 html,
 body {

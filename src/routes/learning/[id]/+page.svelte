@@ -43,6 +43,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{material?.judul ? `${material.judul} · ` : ''}Materi · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-4xl pb-12">
 	<!-- Back Button & Breadcrumb Navigation -->
 	<div class="mb-6 flex items-center justify-between">
@@ -59,7 +63,7 @@
 				type="button"
 				onclick={toggleBookmark}
 				aria-label="Simpan ke Bookmark"
-				class="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition-colors hover:bg-slate-50"
+				class="relative rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition-colors before:absolute before:-inset-1 before:content-[''] hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 			>
 				<Bookmark size={18} class={isBookmarked ? 'fill-amber-400 text-amber-500' : ''} />
 			</button>
@@ -69,7 +73,7 @@
 			<button
 				type="button"
 				aria-label="Bagikan Halaman"
-				class="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition-colors hover:bg-slate-50"
+				class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 			>
 				<Share2 size={18} />
 			</button>
@@ -186,16 +190,14 @@
 					>
 						<User size={16} class="shrink-0 text-primary-600" />
 						<div>
-							<p class="text-slate-400">Penyusun</p>
+							<p class="text-slate-500">Penyusun</p>
 							<p class="font-medium text-slate-700">{material.author}</p>
 						</div>
 					</div>
 
 					{#if material.topics && material.topics.length > 0}
 						<div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-							<p class="w-full text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
-								Topik & Konsep Kunci
-							</p>
+							<p class="w-full text-xs font-semibold text-slate-500">Topik & Konsep Kunci</p>
 							{#each material.topics as topic (topic)}
 								<span
 									class="rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700"

@@ -49,18 +49,22 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Latihan Acak · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-3xl pb-12">
-	<div class="mb-6">
+	<div class="mb-1">
 		<a
 			href={resolve(ROUTES.practice)}
-			class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-primary-700"
+			class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>
 			<ArrowLeft size={18} />
 			<span>Kembali ke Practice</span>
 		</a>
 	</div>
 
-	<div class="mb-8">
+	<div class="mb-6">
 		<div class="mb-2 flex items-center gap-2">
 			<div
 				class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white shadow-sm"
@@ -83,7 +87,7 @@
 				<button
 					type="button"
 					onclick={() => (selectedSubject = subject.name)}
-					class="shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors {selectedSubject ===
+					class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none {selectedSubject ===
 					subject.name
 						? 'border-primary-600 bg-primary-600 text-white shadow-sm'
 						: 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}"
@@ -102,7 +106,7 @@
 				<button
 					type="button"
 					onclick={() => (selectedTopic = topic)}
-					class="shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors {selectedTopic ===
+					class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none {selectedTopic ===
 					topic
 						? 'border-primary-600 bg-primary-600 text-white shadow-sm'
 						: 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}"
@@ -143,7 +147,7 @@
 					<button
 						type="button"
 						onclick={() => (selectedAmount = amount)}
-						class="shrink-0 cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors {selectedAmount ===
+						class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none {selectedAmount ===
 						amount
 							? 'border-primary-600 bg-primary-600 text-white shadow-sm'
 							: 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}"
@@ -185,7 +189,9 @@
 	<div class="mt-8 rounded-3xl border border-primary-100 bg-primary-50/60 p-6 sm:p-8">
 		<div class="mb-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
 			<span class="rounded-full bg-white px-3 py-1 shadow-sm">{selectedSubject}</span>
-			<span class="rounded-full bg-white px-3 py-1 shadow-sm">{selectedTopic}</span>
+			<span class="rounded-full bg-white px-3 py-1 shadow-sm"
+				>{selectedTopic === ALL_TOPICS ? 'Semua Topik' : selectedTopic}</span
+			>
 			<span class="rounded-full bg-white px-3 py-1 shadow-sm">{selectedDifficulty}</span>
 			<span class="rounded-full bg-white px-3 py-1 shadow-sm">{selectedAmount} Soal</span>
 			<span class="rounded-full bg-white px-3 py-1 shadow-sm"

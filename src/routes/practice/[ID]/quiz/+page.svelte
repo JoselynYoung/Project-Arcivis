@@ -19,6 +19,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{pkg?.title ? `${pkg.title} · ` : ''}Kerjakan Latihan · Arcivis</title>
+</svelte:head>
+
 {#if pkg}
 	<PracticeQuizSession
 		questions={questionList}

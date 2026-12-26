@@ -58,6 +58,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{pkg?.title ? `${pkg.title} · ` : ''}Latihan · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-4xl pb-12">
 	<div class="mb-6 flex items-center justify-between">
 		<a
@@ -76,7 +80,12 @@
 					<ShieldCheck size={14} /> Terverifikasi
 				</span>
 			{/if}
-			<button type="button" onclick={toggleBookmark} aria-label="Simpan ke Bookmark">
+			<button
+				type="button"
+				onclick={toggleBookmark}
+				aria-label="Simpan ke Bookmark"
+				class="relative rounded-lg p-0.5 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+			>
 				<Bookmark size={18} class={isBookmarked ? 'fill-amber-400 text-amber-500' : ''} />
 			</button>
 			{#if pkg}
@@ -189,7 +198,7 @@
 						<div class="flex items-center gap-2 text-slate-600">
 							<User size={16} class="shrink-0 text-primary-600" />
 							<div>
-								<p class="text-slate-400">Penyusun</p>
+								<p class="text-slate-500">Penyusun</p>
 								<p class="font-medium text-slate-700">{pkg.author}</p>
 							</div>
 						</div>
@@ -197,7 +206,7 @@
 						<div class="flex items-center gap-2 text-slate-600">
 							<ListChecks size={16} class="shrink-0 text-primary-600" />
 							<div>
-								<p class="text-slate-400">Jumlah Soal</p>
+								<p class="text-slate-500">Jumlah Soal</p>
 								<p class="font-medium text-slate-700">{pkg.questionCount} Soal</p>
 							</div>
 						</div>
@@ -205,9 +214,7 @@
 
 					{#if pkg.topics && pkg.topics.length > 0}
 						<div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-							<p class="w-full text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
-								Topik yang Dicakup
-							</p>
+							<p class="w-full text-xs font-semibold text-slate-500">Topik yang Dicakup</p>
 							{#each pkg.topics as topic (topic)}
 								<span
 									class="rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700"

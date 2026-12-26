@@ -16,6 +16,7 @@
 		Activity
 	} from '@lucide/svelte';
 	import { supabase } from '#lib/services/supabaseClient';
+	import { ROUTES } from '#lib/constants/routes';
 	import { getProfil, type ContributionItem } from '#lib/services/profile';
 	import { getOwnComments, type OwnComment } from '#lib/services/comments';
 	import { getOwnReports, type OwnReport } from '#lib/services/reports';
@@ -28,6 +29,8 @@
 	let editingName = $state(false);
 	let savingName = $state(false);
 	let submittingId = $state<string | null>(null);
+	let profileLoaded = $state(false);
+	let isGuest = $state(false);
 
 	// Tab State
 	let activeTab = $state<'bacaan' | 'latihan' | 'materi' | 'aktivitas'>('bacaan');
@@ -44,6 +47,9 @@
 		getProfil().then(({ data, error }) => {
 			if (error) console.error('Failed to load profile:', error);
 			if (cancelled) return;
+
+			profileLoaded = true;
+			isGuest = !data;
 
 			if (!data) {
 				nama = 'Pengunjung';
@@ -212,224 +218,252 @@
 	});
 </script>
 
+<svelte:head>
+	<title>Profil · Arcivis</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-2xl">
-	<!-- Profile Header -->
-	<div class="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-		<div class="mb-5 flex items-center gap-4">
-			<span
-				class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700"
+	<div class="mb-6">
+		<h1 class="text-3xl leading-snug font-bold text-slate-800">Profil</h1>
+		<p class="mt-1 text-sm text-slate-500">Lihat riwayat kontribusi dan aktivitas akunmu.</p>
+	</div>
+
+	{#if !profileLoaded}
+		<div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" role="status">
+			<p class="text-sm text-slate-500">Memuat profil...</p>
+		</div>
+	{:else if isGuest}
+		<div class="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
+			<h2 class="mb-1.5 text-base font-bold text-slate-800">Masuk untuk melihat profilmu</h2>
+			<p class="mx-auto mb-5 max-w-md text-sm text-slate-500">
+				Profil, riwayat kontribusi, dan aktivitasmu tersimpan di akun Arcivis.
+			</p>
+			<a
+				href={resolve(ROUTES.login)}
+				class="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 			>
-				<User size={28} />
-			</span>
-			<div class="min-w-0 flex-1">
-				{#if editingName}
-					<div class="flex items-center gap-2">
-						<input
-							type="text"
-							bind:value={nama}
-							maxlength={80}
-							aria-label="Nama tampilan"
-							class="focus:border-primary-500 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-lg font-bold text-slate-800 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
-						/>
-						<button
-							type="button"
-							onclick={saveName}
-							disabled={savingName}
-							aria-label="Simpan nama"
-							class="rounded-lg bg-primary-600 p-2 text-white transition-colors hover:bg-primary-700 disabled:bg-slate-200"
-						>
-							<Check size={16} />
-						</button>
-						<button
-							type="button"
-							onclick={() => (editingName = false)}
-							aria-label="Batal"
-							class="rounded-lg bg-slate-100 p-2 text-slate-600 transition-colors hover:bg-slate-200"
-						>
-							<X size={16} />
-						</button>
-					</div>
-				{:else}
-					<div class="flex items-center gap-2">
-						<p class="text-lg font-bold text-slate-800">{nama}</p>
-						{#if nama !== 'Pengunjung'}
+				Masuk
+			</a>
+		</div>
+	{:else}
+		<!-- Profile Header -->
+		<div class="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+			<div class="mb-5 flex items-center gap-4">
+				<span
+					class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700"
+				>
+					<User size={28} />
+				</span>
+				<div class="min-w-0 flex-1">
+					{#if editingName}
+						<div class="flex items-center gap-2">
+							<input
+								type="text"
+								bind:value={nama}
+								maxlength={80}
+								aria-label="Nama tampilan"
+								class="focus:border-primary-500 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-lg font-bold text-slate-800 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+							/>
 							<button
 								type="button"
-								onclick={() => (editingName = true)}
-								aria-label="Ubah nama tampilan"
-								class="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+								onclick={saveName}
+								disabled={savingName}
+								aria-label="Simpan nama"
+								class="rounded-lg bg-primary-600 p-2 text-white transition-colors hover:bg-primary-700 disabled:bg-slate-200"
 							>
-								<Pencil size={14} />
+								<Check size={16} />
 							</button>
-						{/if}
-					</div>
-				{/if}
-				<p class="text-sm text-slate-500">{bio || peran}</p>
-				{#if bergabung}
-					<p class="flex items-center gap-1.5 text-sm text-slate-400">
-						<Calendar size={13} />
-						{bergabung}
-					</p>
-				{/if}
-			</div>
-		</div>
-
-		<!-- Stats Row -->
-		<div class="flex gap-6 border-t border-slate-100 pt-4">
-			<div>
-				<p class="font-bold text-slate-800">{semuaKontribusi.length}</p>
-				<p class="text-xs text-slate-500">Kontribusi</p>
-			</div>
-			<div>
-				<p class="font-bold text-emerald-600">{jumlahDiverifikasi}</p>
-				<p class="text-xs text-slate-500">Diverifikasi</p>
-			</div>
-			<div>
-				<p class="font-bold text-amber-600">{jumlahDireview}</p>
-				<p class="text-xs text-slate-500">Direview</p>
-			</div>
-		</div>
-	</div>
-
-	<!-- Tabs -->
-	<div class="mb-5 flex border-b border-slate-200">
-		<button
-			type="button"
-			onclick={() => (activeTab = 'bacaan')}
-			class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
-			'bacaan'
-				? 'border-primary-600 text-primary-700'
-				: 'border-transparent text-slate-400 hover:text-slate-600'}"
-		>
-			<FileText size={15} /> Bacaan
-		</button>
-		<button
-			type="button"
-			onclick={() => (activeTab = 'latihan')}
-			class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
-			'latihan'
-				? 'border-primary-600 text-primary-700'
-				: 'border-transparent text-slate-400 hover:text-slate-600'}"
-		>
-			<BookOpen size={15} /> Latihan
-		</button>
-		<button
-			type="button"
-			onclick={() => (activeTab = 'materi')}
-			class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
-			'materi'
-				? 'border-primary-600 text-primary-700'
-				: 'border-transparent text-slate-400 hover:text-slate-600'}"
-		>
-			<Layers size={15} /> Materi
-		</button>
-		<button
-			type="button"
-			onclick={() => (activeTab = 'aktivitas')}
-			class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
-			'aktivitas'
-				? 'border-primary-600 text-primary-700'
-				: 'border-transparent text-slate-400 hover:text-slate-600'}"
-		>
-			<Activity size={15} /> Aktivitas
-		</button>
-	</div>
-
-	{#if activeTab === 'aktivitas'}
-		{#if aktivitas.length > 0}
-			<div class="flex flex-col gap-3">
-				{#each aktivitas as item (item.id)}
-					<div
-						class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-					>
-						<span class="mt-0.5 shrink-0 text-slate-400">
-							{#if item.kind === 'komentar'}
-								<MessageCircle size={16} />
-							{:else}
-								<Flag size={16} />
+							<button
+								type="button"
+								onclick={() => (editingName = false)}
+								aria-label="Batal"
+								class="rounded-lg bg-slate-100 p-2 text-slate-600 transition-colors hover:bg-slate-200"
+							>
+								<X size={16} />
+							</button>
+						</div>
+					{:else}
+						<div class="flex items-center gap-2">
+							<p class="text-lg font-bold text-slate-800">{nama}</p>
+							{#if nama !== 'Pengunjung'}
+								<button
+									type="button"
+									onclick={() => (editingName = true)}
+									aria-label="Ubah nama tampilan"
+									class="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-600"
+								>
+									<Pencil size={14} />
+								</button>
 							{/if}
-						</span>
-						<div class="min-w-0">
-							<p class="text-sm font-medium text-slate-800">
-								{item.kind === 'komentar' ? 'Mengomentari' : 'Melaporkan'}
-								{item.detail}
-							</p>
-							<p class="line-clamp-2 text-sm text-slate-600">“{item.title}”</p>
-							<p class="mt-1 text-xs text-slate-400">
-								{activityDate.format(new Date(item.createdAt))}
-							</p>
+						</div>
+					{/if}
+					<p class="text-sm text-slate-500">{bio || peran}</p>
+					{#if bergabung}
+						<p class="flex items-center gap-1.5 text-sm text-slate-500">
+							<Calendar size={13} />
+							{bergabung}
+						</p>
+					{/if}
+				</div>
+			</div>
+
+			<!-- Stats Row -->
+			<div class="flex gap-6 border-t border-slate-100 pt-4">
+				<div>
+					<p class="font-bold text-slate-800">{semuaKontribusi.length}</p>
+					<p class="text-xs text-slate-500">Kontribusi</p>
+				</div>
+				<div>
+					<p class="font-bold text-emerald-700">{jumlahDiverifikasi}</p>
+					<p class="text-xs text-slate-500">Diverifikasi</p>
+				</div>
+				<div>
+					<p class="font-bold text-amber-700">{jumlahDireview}</p>
+					<p class="text-xs text-slate-500">Direview</p>
+				</div>
+			</div>
+		</div>
+
+		<!-- Tabs -->
+		<div class="mb-5 flex border-b border-slate-200">
+			<button
+				type="button"
+				onclick={() => (activeTab = 'bacaan')}
+				class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
+				'bacaan'
+					? 'border-primary-600 text-primary-700'
+					: 'border-transparent text-slate-500 hover:text-slate-700'}"
+			>
+				<FileText size={15} /> Bacaan
+			</button>
+			<button
+				type="button"
+				onclick={() => (activeTab = 'latihan')}
+				class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
+				'latihan'
+					? 'border-primary-600 text-primary-700'
+					: 'border-transparent text-slate-500 hover:text-slate-700'}"
+			>
+				<BookOpen size={15} /> Latihan
+			</button>
+			<button
+				type="button"
+				onclick={() => (activeTab = 'materi')}
+				class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
+				'materi'
+					? 'border-primary-600 text-primary-700'
+					: 'border-transparent text-slate-500 hover:text-slate-700'}"
+			>
+				<Layers size={15} /> Materi
+			</button>
+			<button
+				type="button"
+				onclick={() => (activeTab = 'aktivitas')}
+				class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors {activeTab ===
+				'aktivitas'
+					? 'border-primary-600 text-primary-700'
+					: 'border-transparent text-slate-500 hover:text-slate-700'}"
+			>
+				<Activity size={15} /> Aktivitas
+			</button>
+		</div>
+
+		{#if activeTab === 'aktivitas'}
+			{#if aktivitas.length > 0}
+				<div class="flex flex-col gap-3">
+					{#each aktivitas as item (item.id)}
+						<div
+							class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+						>
+							<span class="mt-0.5 shrink-0 text-slate-500">
+								{#if item.kind === 'komentar'}
+									<MessageCircle size={16} />
+								{:else}
+									<Flag size={16} />
+								{/if}
+							</span>
+							<div class="min-w-0">
+								<p class="text-sm font-medium text-slate-800">
+									{item.kind === 'komentar' ? 'Mengomentari' : 'Melaporkan'}
+									{item.detail}
+								</p>
+								<p class="line-clamp-2 text-sm text-slate-600">“{item.title}”</p>
+								<p class="mt-1 text-xs text-slate-500">
+									{activityDate.format(new Date(item.createdAt))}
+								</p>
+							</div>
+						</div>
+					{/each}
+				</div>
+			{:else}
+				<p class="py-8 text-center text-sm text-slate-500">
+					Belum ada aktivitas. Komentar dan laporanmu akan tercatat di sini.
+				</p>
+			{/if}
+		{:else if daftarAktif.length > 0}
+			<div class="flex flex-col gap-3">
+				{#each daftarAktif as k (k.id)}
+					<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+						<div class="mb-2 flex items-center gap-2">
+							<span
+								class="rounded-full border border-primary-200 bg-primary-50 px-2 py-0.5 text-[10px] font-medium text-primary-700"
+							>
+								{k.tag}
+							</span>
+							{#if k.status === 'diverifikasi'}
+								<span class="flex items-center gap-1 text-[10px] font-medium text-emerald-700">
+									<ShieldCheck size={11} /> Diverifikasi
+								</span>
+							{:else if k.status === 'direview'}
+								<span class="flex items-center gap-1 text-[10px] font-medium text-amber-700">
+									<Clock3 size={11} /> Sedang direview
+								</span>
+							{:else}
+								<span class="text-[10px] font-medium text-slate-500">Draft</span>
+							{/if}
+						</div>
+						<div class="mt-2 flex items-center justify-between gap-2">
+							<p class="text-sm font-medium text-slate-800">{k.judul}</p>
+							<div class="flex shrink-0 items-center gap-2">
+								{#if k.status === 'draft' || k.status === 'direview' || k.status === 'revisi'}
+									<a
+										href={resolve('/contribute/[id]', { id: k.id })}
+										class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200"
+									>
+										Ubah
+									</a>
+								{/if}
+								{#if k.status === 'draft' || k.status === 'revisi'}
+									<button
+										type="button"
+										onclick={() => submitDraft(k.id)}
+										disabled={submittingId === k.id}
+										class="shrink-0 rounded-lg bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100 disabled:text-slate-400"
+									>
+										{submittingId === k.id
+											? '...'
+											: k.status === 'revisi'
+												? 'Ajukan lagi'
+												: 'Ajukan review'}
+									</button>
+								{/if}
+								{#if k.status === 'draft' || k.status === 'revisi' || k.status === 'ditolak'}
+									<button
+										type="button"
+										onclick={() => removeItem(k.id)}
+										disabled={submittingId === k.id}
+										class="shrink-0 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:text-slate-400"
+									>
+										Hapus
+									</button>
+								{/if}
+							</div>
 						</div>
 					</div>
 				{/each}
 			</div>
 		{:else}
-			<p class="py-8 text-center text-sm text-slate-500">
-				Belum ada aktivitas. Komentar dan laporanmu akan tercatat di sini.
-			</p>
+			<p class="py-8 text-center text-sm text-slate-500">Belum ada kontribusi di kategori ini.</p>
 		{/if}
-	{:else if daftarAktif.length > 0}
-		<div class="flex flex-col gap-3">
-			{#each daftarAktif as k (k.id)}
-				<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-					<div class="mb-2 flex items-center gap-2">
-						<span
-							class="rounded-full border border-primary-200 bg-primary-50 px-2 py-0.5 text-[10px] font-medium text-primary-700"
-						>
-							{k.tag}
-						</span>
-						{#if k.status === 'diverifikasi'}
-							<span class="flex items-center gap-1 text-[10px] font-medium text-emerald-600">
-								<ShieldCheck size={11} /> Diverifikasi
-							</span>
-						{:else if k.status === 'direview'}
-							<span class="flex items-center gap-1 text-[10px] font-medium text-amber-600">
-								<Clock3 size={11} /> Sedang direview
-							</span>
-						{:else}
-							<span class="text-[10px] font-medium text-slate-400">Draft</span>
-						{/if}
-					</div>
-					<div class="mt-2 flex items-center justify-between gap-2">
-						<p class="text-sm font-medium text-slate-800">{k.judul}</p>
-						<div class="flex shrink-0 items-center gap-2">
-							{#if k.status === 'draft' || k.status === 'direview' || k.status === 'revisi'}
-								<a
-									href={resolve('/contribute/[id]', { id: k.id })}
-									class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200"
-								>
-									Ubah
-								</a>
-							{/if}
-							{#if k.status === 'draft' || k.status === 'revisi'}
-								<button
-									type="button"
-									onclick={() => submitDraft(k.id)}
-									disabled={submittingId === k.id}
-									class="shrink-0 rounded-lg bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100 disabled:text-slate-400"
-								>
-									{submittingId === k.id
-										? '...'
-										: k.status === 'revisi'
-											? 'Ajukan lagi'
-											: 'Ajukan review'}
-								</button>
-							{/if}
-							{#if k.status === 'draft' || k.status === 'revisi' || k.status === 'ditolak'}
-								<button
-									type="button"
-									onclick={() => removeItem(k.id)}
-									disabled={submittingId === k.id}
-									class="shrink-0 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 disabled:text-slate-400"
-								>
-									Hapus
-								</button>
-							{/if}
-						</div>
-					</div>
-				</div>
-			{/each}
-		</div>
-	{:else}
-		<p class="py-8 text-center text-sm text-slate-500">Belum ada kontribusi di kategori ini.</p>
 	{/if}
 </div>
